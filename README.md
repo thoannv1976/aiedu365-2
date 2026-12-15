@@ -2,7 +2,7 @@
 
 Chatbot trả lời câu hỏi về các khóa tập huấn trên aiedu365.com, **chỉ dựa trên nội dung các thư mời** (K21–K28, K51–K59).
 
-- Trang chat: https://aiedu365.web.app (Firebase Hosting, thư mục `web/`)
+- Trang chat: https://aiedu365chat.web.app và https://aiedu365.web.app (Firebase Hosting, thư mục `web/`; trang gọi thẳng Cloud Run để chữ hiện dần)
 - API: Cloud Run `aiedu365-chat` (asia-southeast1, thư mục `server/`), Hosting chuyển `/api/**` sang Cloud Run
 - Mô hình: Gemini (`gemini-3-flash-preview`) qua Vertex AI, project GCP `aiedu365ferris`
 - Lưu câu hỏi: Firestore, collection `questions` (đặt `hidden: true` cho câu nào không muốn hiện ở mục "Câu hỏi gần đây")
@@ -29,7 +29,7 @@ Chatbot trả lời câu hỏi về các khóa tập huấn trên aiedu365.com, 
 Nút chat nổi (mở khung chat ngay trên trang; trên điện thoại mở tab mới):
 
 ```html
-<script src="https://aiedu365.web.app/widget.js" data-label="Hỏi đáp khóa học" defer></script>
+<script src="https://aiedu365chat.web.app/widget.js" data-label="Hỏi đáp khóa học" defer></script>
 ```
 
 Hoặc banner/link thường: `<a href="https://aiedu365.web.app" target="_blank">Hỏi đáp về khóa tập huấn</a>`.

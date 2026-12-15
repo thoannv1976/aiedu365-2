@@ -1,6 +1,8 @@
 // AIEDU365 – trang chat tư vấn khóa tập huấn
 const params = new URLSearchParams(location.search);
-const API = (params.get("api") || "").replace(/\/$/, "") + "/api";
+// Gọi thẳng Cloud Run để chữ hiện dần (Firebase Hosting gom cả câu trả lời rồi mới gửi)
+const CLOUD_RUN = "https://aiedu365-chat-62532597655.asia-southeast1.run.app";
+const API = (params.get("api") || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : CLOUD_RUN)).replace(/\/$/, "") + "/api";
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);

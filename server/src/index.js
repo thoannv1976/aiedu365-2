@@ -12,7 +12,7 @@ const PORT = Number(process.env.PORT || 8080);
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web");
 const SERVE_WEB = process.env.SERVE_WEB === "1";
 const ALLOWED = (process.env.ALLOWED_ORIGINS ||
-  "https://aiedu365.com,https://www.aiedu365.com,https://chat.aiedu365.com,https://aiedu365.web.app,https://aiedu365.firebaseapp.com,https://aiedu365ferris.web.app,https://aiedu365ferris.firebaseapp.com,http://localhost:8787,http://localhost:5000")
+  "https://aiedu365.com,https://www.aiedu365.com,https://chat.aiedu365.com,https://aiedu365.web.app,https://aiedu365.firebaseapp.com,https://aiedu365chat.web.app,https://aiedu365chat.firebaseapp.com,https://aiedu365ferris.web.app,https://aiedu365ferris.firebaseapp.com,http://localhost:8787,http://localhost:5000")
   .split(",")
   .map((s) => s.trim());
 
