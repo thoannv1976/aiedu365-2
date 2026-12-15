@@ -1,0 +1,478 @@
+[
+  {
+    "code": "K51",
+    "short": "Đổi mới PPDH, thi kiểm tra – Local AI 4",
+    "title": "KHÓA 51: ĐỔI MỚI PHƯƠNG PHÁP DẠY HỌC, KIỂM TRA VÀ THI ỨNG DỤNG AI – GIẢI PHÁP AI RIÊNG, AI NỘI BỘ (LOCAL AI 4)",
+    "time": "14 – 15/01/2027",
+    "start": "2027-01-14",
+    "end": "2027-01-15",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "12/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K51.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 51",
+      "– Chuyển giao miễn phí 03 hệ thống phần mềm AI-LMS đã tích hợp thi, kiểm tra trực tuyến: thi trên LAN, thi kiểm tra trực tuyến, thi vấn đáp trực tuyến; chấm bài thi viết, nói, vấn đáp: AI chấm lần 1, giảng viên chấm lần 2 – 3; đã tích hợp xác nhận thí sinh trực tuyến; hướng dẫn cài đặt trên lớp.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 08): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Xây dựng miễn phí game mô phỏng theo yêu cầu học viên để dùng trong các học phần, đổi mới giảng dạy đại học trong kỷ nguyên AI.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Năm 14/01/2027 và thứ Sáu 15/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ tùy điều kiện từng trường, tối ưu 03 – 05: Quản lý, Giảng viên, Khảo thí, CNTT, Đào tạo trực tuyến, chuyển đổi số, Trung tâm AI (nếu có)",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính có camera, micro, tai nghe; đề, bài làm mẫu 01 học phần. Máy tính cấu hình mạnh để cài AI nội bộ (LocalAI), AI-LMS (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB). Mỗi học viên cần có tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn",
+      "Hạn đăng ký": "Trước ngày 12/01/2027, gửi Phiếu đăng ký (Phụ lục 09)"
+    }
+  },
+  {
+    "code": "K52",
+    "short": "UniData 360 – HEMIS – Local AI 5 chuyên ngành",
+    "title": "KHÓA 52: NỀN TẢNG DỮ LIỆU UNIDATA 360 – KẾT NỐI HEMIS",
+    "time": "16 – 17/01/2027",
+    "start": "2027-01-16",
+    "end": "2027-01-17",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "14/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K52.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 52",
+      "– Chuyển giao miễn phí 04 sản phẩm (Phụ lục 07): UniData 360, Local AI 5, AIUniPlatform cài trên máy học viên; bộ hồ sơ triển khai. Khảo sát, tư vấn lộ trình Local AI miễn phí.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 09): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Bảy 16/01/2027 và Chủ nhật 17/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ, tối ưu 03 – 05: Lãnh đạo phụ trách CNTT, chuyển đổi số; cán bộ công nghệ AI, Trung tâm CNTT, Trung tâm AI, Lab AI; đầu mối HEMIS",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính cấu hình mạnh để cài UniData 360, LocalAI, AIUniPlatform (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB); danh sách phần mềm trường đang dùng. Mỗi học viên cần có tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn",
+      "Hạn đăng ký": "Trước ngày 14/01/2027, gửi Phiếu đăng ký (Phụ lục 10)"
+    }
+  },
+  {
+    "code": "K53",
+    "short": "AI-SRM – AI-JOURNAL OJS – Local AI 2",
+    "title": "KHÓA 53: ỨNG DỤNG AI TRONG QUẢN LÝ KHOA HỌC, CHUYỂN ĐỔI SỐ VÀ QUẢN LÝ TẠP CHÍ KHOA HỌC",
+    "time": "18 – 19/01/2027",
+    "start": "2027-01-18",
+    "end": "2027-01-19",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "16/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K53.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 53",
+      "– Chuyển giao phần mềm miễn phí, sử dụng lâu dài 04 sản phẩm (Phụ lục 06): Phần mềm quản lý khoa học tích hợp AI (AI-SRM) bản online, bản máy chủ nội bộ, máy chủ AI nội bộ (Local AI 2), AI-JOURNAL; kèm bộ hồ sơ triển khai.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 08): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Hai 18/01/2027 và Thứ Ba 19/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ, tối ưu 03 – 05 gồm: cán bộ chuyên môn (lãnh đạo phụ trách KH&CN, Phòng QLKH, Tổng Biên tập, tòa soạn) và cán bộ CNTT, Chuyển đổi số, Trung tâm AI, Lab AI để tiếp nhận, cài đặt phần mềm",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính cấu hình mạnh để cài các phần mềm và máy chủ AI nội bộ (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB). Mỗi học viên cần có tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn",
+      "Hạn đăng ký": "Trước ngày 16/01/2027, gửi Phiếu đăng ký (Phụ lục 09)"
+    }
+  },
+  {
+    "code": "K54",
+    "short": "AI trong giảng dạy tiếng Anh – LMS-AI9 – Local AI 3",
+    "title": "KHÓA 54: ỨNG DỤNG AI TRONG GIẢNG DẠY TIẾNG ANH, ĐỔI MỚI PHƯƠNG PHÁP GIẢNG DẠY, THI VÀ KIỂM TRA TIẾNG ANH",
+    "time": "21 – 22/01/2027",
+    "start": "2027-01-21",
+    "end": "2027-01-22",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "19/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K54.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 54",
+      "– Chuyển giao công nghệ miễn phí 04 hệ thống (Phụ lục 06); phần mềm cài tại trường được sử dụng lâu dài.",
+      "– Hỗ trợ xây dựng miễn phí game mô phỏng theo yêu cầu học viên ngay trong khóa tập huấn.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 08): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Năm 21/01/2027 và Thứ Sáu 22/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ, tối ưu 03 – 05: cán bộ chuyên môn (lãnh đạo khoa, giảng viên tiếng Anh); Trung tâm Khảo thí (để tổ chức thi trên máy tính) và cán bộ CNTT, Chuyển đổi số, Trung tâm AI, Lab AI để tiếp nhận, cài đặt phần mềm",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính cấu hình mạnh, có micro, tai nghe (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB); tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn",
+      "Hạn đăng ký": "Trước ngày 19/01/2027, gửi Phiếu đăng ký (Phụ lục 09)"
+    }
+  },
+  {
+    "code": "K55",
+    "short": "Ứng dụng AI nâng cao dành cho giảng viên trong giảng dạy và NCKH – Local AI 6",
+    "title": "KHÓA 55: ỨNG DỤNG AI NÂNG CAO DÀNH CHO GIẢNG VIÊN TRONG GIẢNG DẠY VÀ NGHIÊN CỨU KHOA HỌC Giải pháp AI riêng, AI nội bộ (Local AI 6) – Kết nối nền tảng AI-OBE để xây dựng học liệu điện tử",
+    "time": "23 – 24/01/2027",
+    "start": "2027-01-23",
+    "end": "2027-01-24",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "21/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K55.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 55",
+      "– Hướng dẫn giảng viên tự xây dựng game mô phỏng và xây dựng miễn phí 01 game theo yêu cầu/giảng viên trong khóa; chuyển giao công nghệ miễn phí LMS-AI9 online, nền tảng AI-OBE, AI-Local-Platform, Local AI 6 và bộ 11 game mô phỏng sử dụng lâu dài (Phụ lục 04, 09); AI-OBE cài trên máy, dùng với Local AI lâu dài.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 10): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT). Game theo yêu cầu sau khóa tập huấn: 95.000.000 đồng/game."
+    ],
+    "org": {
+      "Thời gian": "Thứ Bảy 23/01/2027 và Chủ nhật 24/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "Giảng viên các khoa, bộ môn, mọi ngành (01 – 05 người, tối ưu 03 – 05); cán bộ phụ trách chương trình, đề cương; cán bộ CNTT, Trung tâm AI, Lab AI để tiếp nhận, cài đặt. Không yêu cầu biết lập trình",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính cấu hình mạnh, có micro, tai nghe (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB); tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn; tài khoản Google, Gamma, HeyGen; tài liệu 01 học phần, 01 chủ đề muốn dạy bằng game",
+      "Hạn đăng ký": "Trước ngày 21/01/2027, gửi Phiếu đăng ký (Phụ lục 11)"
+    }
+  },
+  {
+    "code": "K56",
+    "short": "AI và Local AI trong đảm bảo chất lượng – AI-QMS – Local AI 1",
+    "title": "KHÓA 56: ỨNG DỤNG AI VÀ LOCAL AI TRONG ĐẢM BẢO CHẤT LƯỢNG GIÁO DỤC ĐẠI HỌC",
+    "time": "25 – 26/01/2027",
+    "start": "2027-01-25",
+    "end": "2027-01-26",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "23/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K56.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 56",
+      "– Chuyển giao công nghệ miễn phí, sử dụng lâu dài 03 sản phẩm (Phụ lục 06): Phần mềm Quản lý Đảm bảo chất lượng tích hợp AI (AI-QMS) bản chạy online và bản chạy trên máy chủ nội bộ; máy chủ AI nội bộ (Local AI 1); hướng dẫn cài đặt miễn phí trên lớp; kèm bộ hồ sơ triển khai.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 07): mỗi trường được cử 01 học viên tham dự miễn phí để nhận phần mềm bản cập nhật.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Nếu Nhà trường cần cài đặt, hướng dẫn, tập huấn, hỗ trợ tại trường và hỗ trợ kỹ thuật 05 năm sau tập huấn: 95.000.000 đồng/phần mềm (đã gồm VAT)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Hai 25/01/2027 và Thứ Ba 26/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ, tối ưu 03 – 05 gồm: lãnh đạo, chuyên viên ĐBCL, khảo thí, đào tạo, cán bộ phụ trách chất lượng cấp khoa; cán bộ CNTT, Trung tâm AI, Lab AI để tiếp nhận, cài đặt",
+      "Học phí": "6.500.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính cấu hình mạnh, cài sẵn Docker Desktop (tham khảo: Core i9-14900HX, RAM 32 GB, RTX 4060 8 GB, SSD 1 TB). Mỗi học viên cần có tài khoản Claude (gói Pro trở lên) để thực hành trong và sau tập huấn",
+      "Hạn đăng ký": "Trước ngày 23/01/2027, gửi Phiếu đăng ký (Phụ lục 08)"
+    }
+  },
+  {
+    "code": "K57",
+    "short": "Chuyển giao AI-LMS AIKD52 – AI ứng dụng trong kinh doanh",
+    "title": "KHÓA 57 – KHÓA ĐẶC BIỆT: CHUYỂN GIAO CÔNG NGHỆ HỆ THỐNG AI-LMS AIKD52 – HỆ THỐNG HỌC TRỰC TUYẾN VỚI 52 KHÓA HỌC AI ỨNG DỤNG TRONG KINH DOANH",
+    "time": "20/01/2027 (Thứ Tư)",
+    "start": "2027-01-20",
+    "end": "2027-01-20",
+    "fee": "3.000.000 đ/học viên",
+    "deadline": "18/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K57.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 57",
+      "– Học phí khóa đặc biệt 3.000.000 đồng/học viên (gồm VAT); miễn phí sử dụng hệ thống 03 tháng kể từ ngày tập huấn, không giới hạn số người học đăng ký.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 07): mỗi trường được cử 01 học viên tham dự miễn phí.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Sau 03 tháng miễn phí, Nhà trường chọn gói duy trì: Gói Cơ bản 30.000.000 đồng/năm (26 khóa học, 500 người học đồng thời) hoặc Gói Nâng cao 90.000.000 đồng/năm (52 khóa học, 5.000 người học đồng thời); xây dựng khóa học mới theo yêu cầu ưu đãi 30.000.000 đồng/khóa (Phụ lục 06)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Tư 20/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ tùy điều kiện từng trường, tối ưu 03 – 05: lãnh đạo Khoa, Bộ môn; giảng viên Quản trị kinh doanh, Kinh doanh số, Hệ thống thông tin, Marketing, Tài chính, AI; cán bộ Đào tạo, Đào tạo trực tuyến, quản trị hệ thống, CNTT",
+      "Học phí": "3.000.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính xách tay kết nối Internet, tai nghe; logo, tên miền dự kiến của trường (nếu có); danh sách học phần, chương trình dự kiến triển khai trực tuyến hoặc blended learning",
+      "Hạn đăng ký": "Trước ngày 18/01/2027, gửi Phiếu đăng ký (Phụ lục 08)"
+    }
+  },
+  {
+    "code": "K58",
+    "short": "Chuyển giao AI-LMS Ecom52 – Thương mại điện tử",
+    "title": "KHÓA 58 – KHÓA ĐẶC BIỆT: CHUYỂN GIAO CÔNG NGHỆ HỆ THỐNG AI-LMS ECOM52 TRONG ĐÀO TẠO THƯƠNG MẠI ĐIỆN TỬ",
+    "time": "13/01/2027 (Thứ Tư)",
+    "start": "2027-01-13",
+    "end": "2027-01-13",
+    "fee": "3.000.000 đ/học viên",
+    "deadline": "11/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K58.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 58",
+      "– Học phí khóa đặc biệt 3.000.000 đồng/học viên (gồm VAT); miễn phí sử dụng hệ thống 03 tháng kể từ ngày tập huấn, không giới hạn số người học đăng ký.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 07): mỗi trường được cử 01 học viên tham dự miễn phí.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Sau 03 tháng miễn phí, Nhà trường chọn gói duy trì: Gói Cơ bản 30.000.000 đồng/năm (26 khóa học, 500 người học đồng thời) hoặc Gói Nâng cao 90.000.000 đồng/năm (52 khóa học, 5.000 người học đồng thời); xây dựng khóa học mới theo yêu cầu ưu đãi 30.000.000 đồng/khóa (Phụ lục 06)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Tư 13/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ tùy điều kiện từng trường, tối ưu 03 – 05: lãnh đạo Khoa, Bộ môn; giảng viên TMĐT, Kinh doanh số, Quản trị kinh doanh, Marketing; cán bộ Đào tạo, Đào tạo trực tuyến, quản trị hệ thống, CNTT",
+      "Học phí": "3.000.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính xách tay kết nối Internet, tai nghe; logo, tên miền dự kiến của trường (nếu có); danh sách học phần, chương trình dự kiến triển khai trực tuyến hoặc blended learning",
+      "Hạn đăng ký": "Trước ngày 11/01/2027, gửi Phiếu đăng ký (Phụ lục 08)"
+    }
+  },
+  {
+    "code": "K59",
+    "short": "Chuyển giao AI-LMS-DIGIMARK52 – Marketing số",
+    "title": "KHÓA 59 – KHÓA ĐẶC BIỆT: CHUYỂN GIAO CÔNG NGHỆ HỆ THỐNG AI-LMS-DIGIMARK52 – HỆ THỐNG HỌC TRỰC TUYẾN VỚI 52 KHÓA HỌC CHUYÊN NGÀNH MARKETING SỐ",
+    "time": "27/01/2027 (Thứ Tư)",
+    "start": "2027-01-27",
+    "end": "2027-01-27",
+    "fee": "3.000.000 đ/học viên",
+    "deadline": "25/01/2027",
+    "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+    "status": "upcoming",
+    "letter": "K59.pdf",
+    "offers": [
+      "ƯU ĐÃI ĐẶC BIỆT CỦA KHÓA 59",
+      "– Học phí khóa đặc biệt 3.000.000 đồng/học viên (gồm VAT); miễn phí sử dụng hệ thống 03 tháng kể từ ngày tập huấn, không giới hạn số người học đăng ký.",
+      "– Trường đã cử học viên đi học các khóa trước (danh sách 25 trường tại Phụ lục 07): mỗi trường được cử 01 học viên tham dự miễn phí.",
+      "– Trường đăng ký trước ngày 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên. Các ưu đãi không được cộng gộp.",
+      "– Sau 03 tháng miễn phí, Nhà trường chọn gói duy trì: Gói Cơ bản 30.000.000 đồng/năm (26 khóa học, 500 người học đồng thời) hoặc Gói Nâng cao 90.000.000 đồng/năm (52 khóa học, 5.000 người học đồng thời); xây dựng khóa học mới theo yêu cầu ưu đãi 30.000.000 đồng/khóa (Phụ lục 06)."
+    ],
+    "org": {
+      "Thời gian": "Thứ Tư 27/01/2027; sáng 08:00 – 11:00, chiều 13:30 – 16:30",
+      "Địa điểm": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Đối tượng": "01 – 05 cán bộ tùy điều kiện từng trường, tối ưu 03 – 05: lãnh đạo Khoa, Bộ môn; giảng viên Marketing, Marketing số, Truyền thông, Thương mại điện tử, Quản trị kinh doanh; cán bộ Đào tạo, Đào tạo trực tuyến, quản trị hệ thống, CNTT",
+      "Học phí": "3.000.000 đồng/học viên, đã gồm thuế GTGT, tài liệu, tài khoản thực hành, teabreak, Giấy chứng nhận; chưa gồm đi lại, ăn nghỉ",
+      "Chuẩn bị": "Máy tính xách tay kết nối Internet, tai nghe; logo, tên miền dự kiến của trường (nếu có); danh sách học phần, chương trình dự kiến triển khai trực tuyến hoặc blended learning",
+      "Hạn đăng ký": "Trước ngày 25/01/2027, gửi Phiếu đăng ký (Phụ lục 08)"
+    }
+  },
+  {
+    "code": "K21",
+    "short": "AI trong chuyển đổi số đại học",
+    "title": "KHÓA 21: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO TRONG CHUYỂN ĐỔI SỐ ĐẠI HỌC",
+    "time": "09 – 13/11/2026 (T2 – T6)",
+    "start": "2026-11-09",
+    "end": "2026-11-13",
+    "fee": "15.000.000 đ/học viên",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K21.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 21: miễn phí 05 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 05."
+    ],
+    "org": {
+      "Thời gian": "05 ngày, từ ngày 09/11/2026 đến ngày 13/11/2026 (từ thứ Hai đến thứ Sáu)",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "15.000.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo đơn vị; chuyên viên nghiệp vụ nòng cốt; cán bộ CNTT, chuyển đổi số của các trường đại học, học viện, cao đẳng"
+    }
+  },
+  {
+    "code": "K22",
+    "short": "AI trong đảm bảo chất lượng",
+    "title": "KHÓA 22: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ CHUYỂN GIAO CÔNG NGHỆ TRONG ĐẢM BẢO CHẤT LƯỢNG GIÁO DỤC ĐẠI HỌC",
+    "time": "16 – 17/11/2026 (T2 – T3)",
+    "start": "2026-11-16",
+    "end": "2026-11-17",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K22.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 22: miễn phí 05 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 16/11/2026 đến ngày 17/11/2026 (thứ Hai và thứ Ba); 04 buổi × 03 giờ",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo nhà trường; lãnh đạo, chuyên viên Phòng/Trung tâm Đảm bảo chất lượng, Khảo thí; cán bộ phụ trách chất lượng các khoa; cán bộ CNTT, chuyển đổi số"
+    }
+  },
+  {
+    "code": "K23",
+    "short": "AI trong quản lý đào tạo",
+    "title": "KHÓA 23: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ CHUYỂN GIAO CÔNG NGHỆ TRONG QUẢN LÝ ĐÀO TẠO ĐẠI HỌC",
+    "time": "18 – 19/11/2026 (T4 – T5)",
+    "start": "2026-11-18",
+    "end": "2026-11-19",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K23.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 23: miễn phí 05 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 18/11/2026 đến ngày 19/11/2026 (thứ Tư và thứ Năm); 04 buổi × 03 giờ",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo phụ trách đào tạo; lãnh đạo, chuyên viên Phòng Quản lý đào tạo; cán bộ chương trình đào tạo, OBE, cố vấn học tập; cán bộ CNTT, chuyển đổi số"
+    }
+  },
+  {
+    "code": "K24",
+    "short": "AI trong quản lý khoa học",
+    "title": "KHÓA 24: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ CHUYỂN GIAO CÔNG NGHỆ TRONG QUẢN LÝ KHOA HỌC VÀ NGHIÊN CỨU",
+    "time": "23 – 24/11/2026 (T2 – T3)",
+    "start": "2026-11-23",
+    "end": "2026-11-24",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K24.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 24: miễn phí 06 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 23/11/2026 đến ngày 24/11/2026 (thứ Hai và thứ Ba); 04 buổi × 03 giờ",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo phụ trách khoa học và công nghệ; lãnh đạo, chuyên viên Phòng Quản lý khoa học; giảng viên, nhà nghiên cứu, cán bộ phụ trách NCKH sinh viên; cán bộ CNTT, dữ liệu"
+    }
+  },
+  {
+    "code": "K25",
+    "short": "AI trong giáo dục thương mại điện tử, kinh doanh số",
+    "title": "KHÓA 25: ỨNG DỤNG AI, LMS-AI9 VÀ CÁC PHẦN MỀM ĐIỆN TỬ, KINH DOANH SỐ VÀ KINH DOANH THÔNG MINH",
+    "time": "25 – 26/11/2026",
+    "start": "2026-11-25",
+    "end": "2026-11-26",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K25.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 01."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 25/11/2026 đến ngày 26/11/2026 (thứ Tư và thứ Năm)",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo nhà trường, Khoa/Bộ môn; cán bộ phụ trách chuyển đổi số, LMS; giảng viên Thương mại điện tử, Kinh doanh số, Kinh doanh thông minh, Hệ thống thông tin quản lý, Marketing, Quản trị kinh doanh, Khởi nghiệp"
+    }
+  },
+  {
+    "code": "K26",
+    "short": "AI trong giảng dạy ngoại ngữ (LMS-AI9, VSTEP)",
+    "title": "ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ HỆ THỐNG LMS-AI9 TRONG GIẢNG DẠY, ÔN LUYỆN VÀ KIỂM TRA HẾT HỌC PHẦN TIẾNG ANH",
+    "time": "27 – 28/11/2026",
+    "start": "2026-11-27",
+    "end": "2026-11-28",
+    "fee": "6.500.000 đ",
+    "deadline": "02/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K26.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 02/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 27/11/2026 đến ngày 28/11/2026 (thứ Sáu và thứ Bảy)",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên (đã bao gồm thuế giá trị gia tăng)",
+      "Hạn đăng ký": "Trước ngày 02/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo phụ trách đào tạo; lãnh đạo, giảng viên Khoa, Bộ môn Tiếng Anh, Ngoại ngữ; cán bộ quản lý đào tạo, khảo thí, công nghệ thông tin"
+    }
+  },
+  {
+    "code": "K27",
+    "short": "AI trong tổ chức nhân sự, hành chính tổng hợp",
+    "title": "KHÓA 27: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ CHUYỂN GIAO CÔNG NGHỆ TRONG TỔ CHỨC NHÂN SỰ VÀ HÀNH CHÍNH TỔNG HỢP",
+    "time": "30/11 – 01/12/2026 (T2 – T3)",
+    "start": "2026-11-30",
+    "end": "2026-12-01",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "12/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K27.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 12/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 27: miễn phí 06 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 30/11/2026 đến ngày 01/12/2026 (thứ Hai và thứ Ba); 04 buổi × 03 giờ",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 12/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Lãnh đạo, chuyên viên Phòng Tổ chức cán bộ, Tổ chức nhân sự, Hành chính tổng hợp, Văn phòng; cán bộ văn thư, thư ký; cán bộ CNTT, chuyển đổi số"
+    }
+  },
+  {
+    "code": "K28",
+    "short": "AI cho tạp chí khoa học",
+    "title": "KHÓA 28: ỨNG DỤNG TRÍ TUỆ NHÂN TẠO VÀ CHUYỂN GIAO CÔNG NGHỆ TRONG QUẢN LÝ, BIÊN TẬP VÀ XUẤT BẢN TẠP CHÍ KHOA HỌC",
+    "time": "02 – 03/12/2026 (T4 – T5)",
+    "start": "2026-12-02",
+    "end": "2026-12-03",
+    "fee": "6.500.000 đ/học viên",
+    "deadline": "12/11/2026",
+    "venue": "Hà Nội",
+    "status": "past",
+    "letter": "K28.pdf",
+    "offers": [
+      "ƯU ĐÃI – ĐĂNG KÝ TRƯỚC NGÀY 12/11/2026",
+      "✓ Mỗi trường: 01 suất miễn phí cho 01 khóa tự chọn trong 08 khóa.",
+      "✓ Trường đã tham dự K1 – K10: 01 suất miễn phí mỗi khóa, tối đa 08 suất.",
+      "✓ Đăng ký sớm: 03 học viên đầu tiên của mỗi khóa được miễn toàn bộ học phí.",
+      "✓ Riêng Khóa 28: miễn phí 05 phần mềm; giảm 75% phí cài đặt – chỉ 7.250.000 đ/phần mềm.",
+      "Chi tiết điều kiện áp dụng tại Phụ lục 04."
+    ],
+    "org": {
+      "Thời gian": "02 ngày, từ ngày 02/12/2026 đến ngày 03/12/2026 (thứ Tư và thứ Năm); 04 buổi × 03 giờ",
+      "Địa điểm": "Tầng 7, Trung tâm Thương mại Vân Hồ, 51 Lê Đại Hành, phường Hai Bà Trưng, thành phố Hà Nội",
+      "Học phí": "6.500.000 đồng/học viên – đã bao gồm thuế giá trị gia tăng, tài liệu, tài khoản thực hành, teabreak và Giấy chứng nhận hoàn thành khóa tập huấn",
+      "Hạn đăng ký": "Trước ngày 12/11/2026 để được hưởng đầy đủ chính sách ưu đãi của chương trình",
+      "Đối tượng": "Tổng Biên tập, Phó Tổng Biên tập, Ban Biên tập; thư ký tòa soạn, biên tập viên; cán bộ quản lý khoa học; giảng viên, nhà nghiên cứu; cán bộ CNTT, thư viện số"
+    }
+  }
+]

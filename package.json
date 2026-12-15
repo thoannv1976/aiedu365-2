@@ -1,0 +1,12 @@
+{
+  "name": "aiedu365-chatbot",
+  "private": true,
+  "scripts": {
+    "kb:extract": "python scripts/extract_docx.py",
+    "kb:index": "node scripts/build_index.mjs",
+    "kb": "npm run kb:extract && npm run kb:index",
+    "dev": "cd server && SERVE_WEB=1 STORE=memory PORT=8787 node src/index.js",
+    "deploy:server": "gcloud run deploy aiedu365-chat --source server --region asia-southeast1 --project aiedu365ferris --allow-unauthenticated",
+    "deploy:web": "firebase deploy --only hosting --project aiedu365ferris"
+  }
+}

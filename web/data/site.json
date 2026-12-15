@@ -1,0 +1,107 @@
+{
+  "_note": "Nội dung hiển thị trên trang chat. Sửa file này rồi triển khai lại Hosting (firebase deploy --only hosting). Mọi số liệu lấy từ thư mời.",
+  "brand": {
+    "name": "AIEDU365",
+    "tagline": "Trợ lý tư vấn các khóa tập huấn AI cho trường đại học, học viện, cao đẳng",
+    "site": "https://aiedu365.com"
+  },
+  "contacts": [
+    { "name": "Ông Nguyễn Hùng Cường", "phone": "0944455086", "display": "0944 455 086" },
+    { "name": "Ông Nguyễn Duy Thanh", "phone": "0909683666", "display": "0909 683 666" },
+    { "name": "Ông Nguyễn Hoàng Hải", "phone": "0947601161", "display": "0947 601 161" }
+  ],
+  "email": "aiedu247@gmail.com",
+  "venue": "Tầng 7, TTTM Vân Hồ, 51 Lê Đại Hành, Hà Nội",
+  "welcome": "Xin chào Quý Thầy/Cô! Tôi là trợ lý AI của AIEDU365. Tôi trả lời dựa trên các thư mời chính thức của các khóa tập huấn K51 – K59 (tháng 01/2027) và K21 – K28 (đã tổ chức). Quý Thầy/Cô muốn tìm hiểu khóa nào?",
+  "starters": [
+    "Tháng 01/2027 có những khóa tập huấn nào?",
+    "Học phí và ưu đãi đăng ký sớm như thế nào?",
+    "Giải pháp AI riêng, AI nội bộ (Local AI) là gì?",
+    "Khóa nào phù hợp với phòng Đảm bảo chất lượng?"
+  ],
+  "faq": [
+    { "group": "Lịch học, học phí", "items": [
+      "Lịch khai giảng các khóa K51 – K59?",
+      "Học phí mỗi khóa là bao nhiêu, đã gồm VAT chưa?",
+      "Địa điểm tổ chức và giờ học?",
+      "Hạn đăng ký và cách gửi phiếu đăng ký?",
+      "Học phí đã bao gồm những gì?"
+    ]},
+    { "group": "Ưu đãi", "items": [
+      "Ưu đãi đăng ký trước 31/12/2026 là gì?",
+      "Trường đã từng cử học viên các khóa trước được ưu đãi gì?",
+      "Các ưu đãi có được cộng gộp không?"
+    ]},
+    { "group": "Nội dung, phần mềm", "items": [
+      "Khóa 51 đổi mới phương pháp dạy học, thi kiểm tra học những gì?",
+      "Phần mềm AI-QMS trong Khóa 56 có những chức năng gì?",
+      "Khóa 55 giúp giảng viên làm được gì sau khóa học?",
+      "Khóa 54 chuyển giao những hệ thống nào cho dạy tiếng Anh?",
+      "Hệ thống AI-LMS 52 khóa học (K57 – K59) gồm những gì?",
+      "Sau khóa học trường mang về những sản phẩm gì?"
+    ]},
+    { "group": "Chuẩn bị tham dự", "items": [
+      "Cần chuẩn bị máy tính cấu hình như thế nào?",
+      "Mỗi trường nên cử bao nhiêu người, những ai?",
+      "Có cần tài khoản AI trả phí để thực hành không?",
+      "Chi phí cài đặt, hỗ trợ tại trường sau tập huấn?"
+    ]}
+  ],
+  "promos": [
+    {
+      "tag": "Đăng ký sớm",
+      "title": "Từ 02 học viên: miễn phí 01 học viên",
+      "text": "Trường đăng ký trước 31/12/2026 và đăng ký từ 02 học viên trở lên được miễn phí 01 học viên (áp dụng K51 – K59).",
+      "deadline": "2026-12-31",
+      "ask": "Ưu đãi đăng ký trước 31/12/2026 áp dụng thế nào?"
+    },
+    {
+      "tag": "Trường đã tham dự",
+      "title": "01 suất miễn phí nhận phần mềm bản cập nhật",
+      "text": "25 trường đã cử học viên các khóa trước được cử 01 học viên tham dự miễn phí.",
+      "ask": "Trường đã cử học viên các khóa trước được ưu đãi gì?"
+    },
+    {
+      "tag": "Chuyển giao miễn phí",
+      "title": "Phần mềm dùng lâu dài, hướng dẫn cài đặt ngay trên lớp",
+      "text": "AI-LMS, AI-QMS, AI-SRM, AI-OBE, thi trực tuyến và Giải pháp AI riêng, AI nội bộ (Local AI) chạy trên máy chủ của trường.",
+      "ask": "Các khóa K51 – K56 chuyển giao miễn phí những phần mềm nào?"
+    },
+    {
+      "tag": "K55",
+      "title": "Miễn phí 01 game mô phỏng/giảng viên",
+      "text": "Trong khóa tập huấn, nhóm phát triển xây dựng miễn phí 01 game mô phỏng tích hợp AI theo yêu cầu cho mỗi giảng viên.",
+      "ask": "Game mô phỏng trong Khóa 55 được xây dựng như thế nào?"
+    },
+    {
+      "tag": "K57 – K59",
+      "title": "Hệ thống AI-LMS riêng với 52 khóa học, dùng miễn phí 03 tháng",
+      "text": "Mỗi trường 01 hệ thống chạy online, tên miền riêng, đã cài sẵn 52 khóa học hoàn chỉnh và 12 công cụ AI.",
+      "ask": "Khóa 57, 58, 59 khác nhau thế nào?"
+    }
+  ],
+  "promoNote": "Các ưu đãi không được cộng gộp.",
+  "results": {
+    "stats": [
+      { "num": "25", "label": "trường đại học, học viện, cao đẳng đã cử học viên (K1 – K26)" },
+      { "num": "17", "label": "khóa K21 – K28 và K51 – K59 trong năm học 2026 – 2027" },
+      { "num": "596", "label": "minh chứng đang quản lý trên AI-QMS online (11 chương trình đào tạo)" },
+      { "num": "0 đ", "label": "phí AI khi chạy Local AI: 52/52 mục báo cáo tự đánh giá, máy RTX 4060" }
+    ],
+    "highlights": [
+      { "title": "03 sản phẩm mang về ngay (K51)", "text": "Hệ thống AI-LMS trực tuyến 12 học phần mẫu; AI-LMS cài trên máy học viên; Giải pháp AI riêng, AI nội bộ (Local AI) kết nối 06 hệ thống.", "ask": "Sau Khóa 51 trường mang về những sản phẩm gì?" },
+      { "title": "AI chấm lần 1, giảng viên chấm lần 2 – 3", "text": "Thi viết, thi nói, vấn đáp; mỗi ngày 600 – 800 thí sinh thi vấn đáp trên mạng máy tính.", "ask": "Thi vấn đáp trên mạng máy tính với AI hoạt động thế nào?" },
+      { "title": "Báo cáo tự đánh giá bằng Local AI", "text": "AI soạn dự thảo 52 mục trong khoảng 28 phút, cả 52 mục có trích dẫn mã minh chứng; dữ liệu không ra khỏi trường.", "ask": "Kết quả chạy thử AI-QMS với Local AI như thế nào?" }
+    ],
+    "schools": [
+      "Trường Đại học Đại Nam", "Học viện Ngân hàng", "Đại học Bách khoa Hà Nội", "Học viện Quân y",
+      "Đại học Y Dược TP. Hồ Chí Minh", "Trường Đại học Y – Dược Cần Thơ", "Trường Đại học Hồng Đức",
+      "Trường Đại học Tân Trào", "Trường Đại học Khánh Hòa", "Trường Sĩ quan Không quân",
+      "Trường Đại học Chính trị", "Trường Đại học Văn hóa TP. Hồ Chí Minh", "Học viện Y – Dược học cổ truyền Việt Nam",
+      "Trường Đại học Y khoa Vinh", "Trường Đại học Công nghiệp Việt Trì", "Trường Sĩ quan Thông tin",
+      "Trường ĐH Sư phạm TDTT TP. Hồ Chí Minh", "Trường Cao đẳng Y tế Hà Nội", "Trường Cao đẳng Kon Tum",
+      "Trường Cao đẳng Công nghệ và Quản trị Sonadezi", "Trường Cao đẳng Y tế Phú Thọ", "Trường Cao đẳng Y tế Quảng Nam",
+      "Trường Cao đẳng Cộng đồng Hà Tây", "Trường Cao đẳng Công nghiệp Thực phẩm Phú Thọ", "Trường Cao đẳng Công nghệ Kỹ thuật Quy Nhơn"
+    ]
+  }
+}

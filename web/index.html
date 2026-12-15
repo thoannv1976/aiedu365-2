@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIEDU365 – Trợ lý tư vấn khóa tập huấn AI</title>
+<meta name="description" content="Hỏi đáp về các khóa tập huấn AI của AIEDU365: lịch học, học phí, ưu đãi, nội dung, phần mềm chuyển giao.">
+<meta name="theme-color" content="#1F3864">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="https://aiedu365.com" target="_top" title="Về trang aiedu365.com">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1F3864"/><path d="M8 22l5.5-12h5L24 22h-4l-1.1-2.6h-5.8L12 22H8zm6.2-5.6h3.6L16 12l-1.8 4.4z" fill="#fff"/><circle cx="25" cy="8" r="3" fill="#F5A524"/></svg>
+      </span>
+      <span class="brand-text"><b>AIEDU365</b><small>Trợ lý tư vấn khóa tập huấn AI</small></span>
+    </a>
+    <nav class="top-actions">
+      <a class="btn ghost hide-sm" href="#" data-ask="Tháng 01/2027 có những khóa tập huấn nào?">Lịch khai giảng</a>
+      <a class="btn ghost hide-sm" id="hotline" href="tel:0944455086">☎ 0944 455 086</a>
+      <button class="btn primary" id="btnRegister" type="button">Đăng ký tham dự</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- Cột trái: câu hỏi thường gặp + câu hỏi gần đây -->
+    <aside class="panel left" id="panelLeft" aria-label="Câu hỏi">
+      <section class="card">
+        <h2>Câu hỏi thường gặp</h2>
+        <div id="faq" class="faq"></div>
+      </section>
+      <section class="card">
+        <h2>Câu hỏi gần đây <span class="live-dot" title="Cập nhật tự động"></span></h2>
+        <ul id="recent" class="qlist"><li class="muted">Đang tải…</li></ul>
+      </section>
+    </aside>
+
+    <!-- Giữa: khung chat -->
+    <section class="chat" aria-label="Hỏi đáp">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" maxlength="1500" placeholder="Nhập câu hỏi về các khóa tập huấn… (Enter để gửi)" aria-label="Câu hỏi"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Gửi">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer">Trợ lý AI trả lời dựa trên thư mời chính thức. Thông tin cần xác nhận xin liên hệ Ban tổ chức.</p>
+    </section>
+
+    <!-- Cột phải: ưu đãi, lịch khai giảng, kết quả -->
+    <aside class="panel right" id="panelRight" aria-label="Khóa học và ưu đãi">
+      <section class="card promo-card">
+        <h2>Ưu đãi đang áp dụng</h2>
+        <div id="promos"></div>
+        <p class="note" id="promoNote"></p>
+      </section>
+      <section class="card">
+        <h2>Lịch khai giảng tháng 01/2027</h2>
+        <ul id="schedule" class="schedule"></ul>
+      </section>
+      <section class="card">
+        <h2>Kết quả sau tập huấn</h2>
+        <div id="stats" class="stats"></div>
+        <div id="highlights"></div>
+        <div class="schools-wrap">
+          <h3>Các trường đã tham dự</h3>
+          <div class="marquee"><div class="track" id="schools"></div></div>
+        </div>
+      </section>
+      <section class="card contact">
+        <h2>Liên hệ Ban tổ chức</h2>
+        <ul id="contacts" class="contacts"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <!-- thanh tab cho điện thoại -->
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="left" type="button"><span>❓</span>Câu hỏi</button>
+    <button data-tab="chat" class="active" type="button"><span>💬</span>Hỏi đáp</button>
+    <button data-tab="right" type="button"><span>🎁</span>Khóa học &amp; Ưu đãi</button>
+  </nav>
+</div>
+
+<!-- hộp đăng ký -->
+<dialog id="regDialog">
+  <form method="dialog" class="reg">
+    <h2>Đăng ký tham dự</h2>
+    <p>Quý Trường vui lòng điền Phiếu đăng ký (phụ lục cuối của mỗi thư mời) và gửi về <b><a id="regMail" href="#">aiedu247@gmail.com</a></b>, hoặc gọi Ban tổ chức.</p>
+    <div id="regCourses" class="reg-courses"></div>
+    <div class="reg-actions"><button class="btn primary" value="close">Đóng</button></div>
+  </form>
+</dialog>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>

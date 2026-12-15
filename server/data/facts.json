@@ -1,0 +1,129 @@
+{
+  "schools": [
+    {
+      "khoa": "K1",
+      "ten": "Trường Cao đẳng Y tế Hà Nội",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Cao đẳng Y tế Phú Thọ",
+      "dp": "Tỉnh Phú Thọ"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Cao đẳng Cộng đồng Hà Tây",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Cao đẳng Công nghiệp Thực phẩm Phú Thọ",
+      "dp": "Tỉnh Phú Thọ"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Sĩ quan Thông tin – Binh chủng Thông tin liên lạc",
+      "dp": "Tỉnh Khánh Hòa"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Cao đẳng Y tế Quảng Nam",
+      "dp": "Thành phố Đà Nẵng"
+    },
+    {
+      "khoa": "K1, K7, K8",
+      "ten": "Trường Đại học Đại Nam",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K1",
+      "ten": "Trường Đại học Hồng Đức",
+      "dp": "Tỉnh Thanh Hóa"
+    },
+    {
+      "khoa": "K2",
+      "ten": "Học viện Ngân hàng",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K2",
+      "ten": "Trường Đại học Y khoa Vinh",
+      "dp": "Tỉnh Nghệ An"
+    },
+    {
+      "khoa": "K3",
+      "ten": "Trường Đại học Công nghiệp Việt Trì",
+      "dp": "Tỉnh Phú Thọ"
+    },
+    {
+      "khoa": "K3",
+      "ten": "Học viện Y – Dược học cổ truyền Việt Nam",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K3, K7",
+      "ten": "Trường Đại học Y – Dược Cần Thơ",
+      "dp": "Thành phố Cần Thơ"
+    },
+    {
+      "khoa": "K7",
+      "ten": "Trường Cao đẳng Công nghệ và Quản trị Sonadezi",
+      "dp": "Tỉnh Đồng Nai"
+    },
+    {
+      "khoa": "K7",
+      "ten": "Trường Cao đẳng Kon Tum",
+      "dp": "Tỉnh Quảng Ngãi"
+    },
+    {
+      "khoa": "K7",
+      "ten": "Đại học Bách khoa Hà Nội",
+      "dp": "Thành phố Hà Nội"
+    },
+    {
+      "khoa": "K7",
+      "ten": "Trường Cao đẳng Công nghệ Kỹ thuật Quy Nhơn",
+      "dp": "Tỉnh Gia Lai"
+    },
+    {
+      "khoa": "K9 – K10",
+      "ten": "Trường Đại học Văn hóa Thành phố Hồ Chí Minh",
+      "dp": "Thành phố Hồ Chí Minh"
+    },
+    {
+      "khoa": "K9 – K10",
+      "ten": "Trường Đại học Tân Trào",
+      "dp": "Tỉnh Tuyên Quang"
+    },
+    {
+      "khoa": "K9 – K10",
+      "ten": "Trường Đại học Khánh Hòa",
+      "dp": "Tỉnh Khánh Hòa"
+    },
+    {
+      "khoa": "K9 – K10",
+      "ten": "Trường Sĩ quan Không quân",
+      "dp": "Tỉnh Khánh Hòa"
+    },
+    {
+      "khoa": "K9 – K10",
+      "ten": "Trường Đại học Sư phạm Thể dục Thể thao Thành phố Hồ Chí Minh",
+      "dp": "Thành phố Hồ Chí Minh"
+    },
+    {
+      "khoa": "K11 – K26",
+      "ten": "Trường Đại học Chính trị (Trường Sĩ quan Chính trị)",
+      "dp": "Tỉnh Bắc Ninh"
+    },
+    {
+      "khoa": "K11 – K26",
+      "ten": "Đại học Y Dược Thành phố Hồ Chí Minh",
+      "dp": "Thành phố Hồ Chí Minh"
+    },
+    {
+      "khoa": "K11 – K26",
+      "ten": "Học viện Quân y",
+      "dp": "Thành phố Hà Nội"
+    }
+  ]
+}

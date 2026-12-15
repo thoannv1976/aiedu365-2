@@ -1,0 +1,22 @@
+{
+  "_note": "Danh sách thư mời làm nguồn tri thức. Khi có bản FINAL mới: sửa đường dẫn 'file' rồi chạy  npm run kb",
+  "courses": [
+    {"code": "K51", "status": "upcoming", "title": "Đổi mới PPDH, thi kiểm tra – Local AI 4", "file": "D:/K51 - K56/K51 - Đổi mới Phương pháp Day học thi kiểm tra - Local AI 4/Thư mời K51 - Đổi mới PPDH thi kiểm tra - Local AI 4 - FINAL.docx"},
+    {"code": "K52", "status": "upcoming", "title": "UniData 360 – HEMIS – Local AI 5 chuyên ngành", "file": "D:/K51 - K56/K52 - UniData 360 - Hemis - Local AI 5 chuyên ngành/Thư mời K52 - UniData 360 - HEMIS - Local AI 5 chuyên ngành - V5.docx"},
+    {"code": "K53", "status": "upcoming", "title": "AI-SRM – AI-JOURNAL OJS – Local AI 2", "file": "D:/K51 - K56/K53 - Local AI2 - AISRM - OJS Local AI 2/Thư mời K53 - AI-SRM - AI-JOURNAL OJS - Local AI 2 - V3.docx"},
+    {"code": "K54", "status": "upcoming", "title": "AI trong giảng dạy tiếng Anh – LMS-AI9 – Local AI 3", "file": "D:/K51 - K56/K54 - Local AI3 - AILMS Local AI 3/Thư mời K54 - AI trong giảng dạy tiếng Anh - LMS-AI9 - Local AI 3 - V3.docx"},
+    {"code": "K55", "status": "upcoming", "title": "Ứng dụng AI nâng cao dành cho giảng viên trong giảng dạy và NCKH – Local AI 6", "file": "D:/K51 - K56/K55 - AI nâng cao trong GD, NCKH, xây dựng BGĐT ĐTTT ĐTKH OBE Local AI 6/Thư mời K55 - AI nâng cao dành cho giảng viên - Game mô phỏng - AI-OBE - Local AI 6 - FINAL.docx"},
+    {"code": "K56", "status": "upcoming", "title": "AI và Local AI trong đảm bảo chất lượng – AI-QMS – Local AI 1", "file": "D:/K51 - K56/K56 - Local AI 1 - AIQMS/Thư mời K56 - AI và Local AI trong ĐBCL - AI-QMS - Local AI 1 - FINAL.docx"},
+    {"code": "K57", "status": "upcoming", "title": "Chuyển giao AI-LMS AIKD52 – AI ứng dụng trong kinh doanh", "file": "D:/K51 - K56/K57 - LMS AIKD 2027/Thư mời K57 - Chuyển giao AI-LMS AIKD52 - AI ứng dụng trong kinh doanh - V1.docx"},
+    {"code": "K58", "status": "upcoming", "title": "Chuyển giao AI-LMS Ecom52 – Thương mại điện tử", "file": "D:/K51 - K56/K58 - LMS TMĐT 2027/Thư mời K58 - Chuyển giao AI-LMS Ecom52 - TMĐT - V2.docx"},
+    {"code": "K59", "status": "upcoming", "title": "Chuyển giao AI-LMS-DIGIMARK52 – Marketing số", "file": "D:/K51 - K56/K59 - LMS DIGIMARK 2027/Thư mời K59 - Chuyển giao AI-LMS-DIGIMARK52 - Marketing số - V1.docx"},
+    {"code": "K21", "status": "past", "title": "AI trong chuyển đổi số đại học", "file": "D:/K21-K28/K21 - AIUniPlatform/Thu_moi_Khoa_21_AI_Chuyen_doi_so_Dai_hoc_V5.docx"},
+    {"code": "K22", "status": "past", "title": "AI trong đảm bảo chất lượng", "file": "D:/K21-K28/K22 - AI - ĐBCL - SÁCH CK/Thư mời K22-AI-ĐBCL-V2-FINAL.docx"},
+    {"code": "K23", "status": "past", "title": "AI trong quản lý đào tạo", "file": "D:/K21-K28/K23 - AI-QLDT/Thư mời K23-AI-QLĐT-V2-FINAL.docx"},
+    {"code": "K24", "status": "past", "title": "AI trong quản lý khoa học", "file": "D:/K21-K28/K24 - AI-QLKH/Thư mời K24-AI-QLKH-V2-FINAL.docx"},
+    {"code": "K25", "status": "past", "title": "AI trong giáo dục thương mại điện tử, kinh doanh số", "file": "D:/K21-K28/K25 - AI trong GDTMĐT/Thu_moi_Khoa_25_AI_LMS-AI9_Mo_phong_TMDT_KDS.docx"},
+    {"code": "K26", "status": "past", "title": "AI trong giảng dạy ngoại ngữ (LMS-AI9, VSTEP)", "file": "D:/K21-K28/K26 - AI trong GDNN/Thu_moi_Khoa_26_AI_LMS-AI9_Tieng_Anh_VSTEP_V2.docx"},
+    {"code": "K27", "status": "past", "title": "AI trong tổ chức nhân sự, hành chính tổng hợp", "file": "D:/K21-K28/K27-AI-TCNS-HCTH/Thư mời K27-AI-TCNS-HCTH-V2.docx"},
+    {"code": "K28", "status": "past", "title": "AI cho tạp chí khoa học", "file": "D:/K21-K28/K28-AI-TAPCHI/Thư mời K28-AI-TAPCHI-V2.docx"}
+  ]
+}
