@@ -275,8 +275,10 @@ $("#setupForm").onsubmit = async (e) => {
 
 // ---------------- điều hướng ----------------
 const loaders = {};
+let routeArg = "";
 function route() {
-  const tab = (location.hash || "#overview").slice(1);
+  const [tab, sub] = (location.hash || "#overview").slice(1).split("/");
+  routeArg = sub || "";
   $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   $$("[data-view]").forEach((s) => (s.hidden = s.dataset.view !== tab));
   (loaders[tab] || loaders.overview)();
@@ -325,6 +327,7 @@ loaders.overview = async () => {
     tile("Đánh giá", `👍 ${fmt(t.up)} · 👎 ${fmt(t.down)}`),
     tile("Nguồn AI", { gemini: "Gemini", local: "Local AI", anthropic: "Claude", openai: "OpenAI" }[s.ai.provider] || s.ai.provider, `Tìm kiếm: ${s.ai.embed} · TB ${fmt(t.avgMs / 1000, 1)} giây/câu`)
   );
+  if (hasF("admissions")) api("/admin/admissions/stats").then((a) => ((($("#admBadge").hidden = !a.byStatus.new), ($("#admBadge").textContent = a.byStatus.new || ""))), () => {});
   $("#leadBadge").hidden = !t.leadsNew;
   $("#leadBadge").textContent = t.leadsNew || "";
   const lab = (d) => `${d.date.slice(8)}/${d.date.slice(5, 7)}`;
@@ -529,7 +532,16 @@ const LABELS = {
   bot: "Chatbot", tagline: "Dòng giới thiệu", welcome: "Lời chào", scope: "Phạm vi trả lời", audience: "Người hỏi là", addressing: "Cách gọi người hỏi (bạn, anh/chị, Quý Thầy/Cô…)", extraInstructions: "Ghi chú riêng cho chatbot",
   site: "Trang chat", starters: "Câu hỏi gợi ý khi mở trang", faq: "Câu hỏi thường gặp", group: "Tên nhóm", items: "Câu hỏi", notices: "Thông báo", tag: "Nhãn", title: "Tiêu đề", text: "Nội dung", ask: "Câu hỏi gửi chatbot khi bấm", contacts: "Người liên hệ", phone: "Điện thoại", showDocuments: "Hiện danh sách tài liệu", leadForm: "Hiện nút để lại thông tin",
 };
-const TEMPLATES = { notices: { tag: "", title: "", text: "", ask: "" }, contacts: { name: "", phone: "" }, faq: { group: "", items: [""] } };
+const TEMPLATES = { notices: { tag: "", title: "", text: "", ask: "" }, contacts: { name: "", phone: "" }, faq: { group: "", items: [""] }, majors: { code: "", name: "", quota: "" }, routing: { major: "", to: "" } };
+Object.assign(LABELS, {
+  invite: "Chatbot mời đăng ký khi người hỏi hỏi về tuyển sinh (tối đa 1 lần mỗi cuộc hội thoại)", intro: "Lời giới thiệu trên phiếu", fields: "Các ô của phiếu (Hiện / Bắt buộc)", on: "Hiện", required: "Bắt buộc",
+  dob: "Ngày sinh", province: "Tỉnh/thành", school: "Trường THPT", gradYear: "Năm tốt nghiệp", method: "Phương thức xét tuyển", combo: "Tổ hợp", score: "Điểm dự kiến", note: "Ghi chú",
+  majors: "Danh sách ngành (mã ngành, tên ngành, chỉ tiêu)", code: "Mã ngành", quota: "Chỉ tiêu", methods: "Phương thức xét tuyển", provinces: "Tỉnh/thành (danh sách chọn)",
+  consent: "Lời đồng ý xử lý dữ liệu cá nhân ({thang} = số tháng lưu)", thanks: "Lời cảm ơn sau khi gửi", retentionMonths: "Thời gian lưu dữ liệu thí sinh (tháng, quá hạn tự xóa)",
+  staff: "Cán bộ tuyển sinh (để phân công)", notify: "Email thông báo", defaultTo: "Email nhận phiếu chung (ngành chưa phân công; nhiều email cách nhau dấu phẩy)",
+  routing: "Phân công theo ngành (mã ngành → email cán bộ)", major: "Mã ngành", to: "Email nhận", dailyReport: "Gửi báo cáo cuối ngày", dailyHour: "Giờ gửi báo cáo (0–23)", staleHours: "Cảnh báo phiếu chưa liên hệ sau (giờ)",
+  confirm: "Email xác nhận cho thí sinh (cần thí sinh nhập email)", subject: "Tiêu đề ({truong}, {ho_ten}, {nganh}, {dien_thoai})", body: "Nội dung",
+});
 let content = null;
 function editor(value, key) {
   if (Array.isArray(value)) {
@@ -560,8 +572,8 @@ function editor(value, key) {
       c.onchange = () => (value[k] = c.checked);
       box.append(el("label", { class: "f", style: "flex-direction:row;gap:8px;align-items:center" }, c, label));
     } else {
-      const long = ["welcome", "text", "scope", "extraInstructions", "tagline"].includes(k);
-      const inp = long ? el("textarea", { rows: k === "extraInstructions" ? 5 : 3 }) : el("input", { type: "text" });
+      const long = ["welcome", "text", "scope", "extraInstructions", "tagline", "consent", "body", "intro", "thanks"].includes(k);
+      const inp = long ? el("textarea", { rows: k === "extraInstructions" || k === "body" ? 5 : 3 }) : el("input", { type: "text" });
       inp.value = v ?? "";
       inp.oninput = () => (value[k] = inp.value);
       box.append(el("label", { class: "f" }, label, inp));
@@ -830,6 +842,210 @@ $("#bForm").onsubmit = async (e) => {
   } catch (err) {
     msg($("#bMsg"), "⚠ " + err.message, "bad");
   }
+};
+
+// ---------------- TUYỂN SINH ----------------
+let admSub = "list";
+let admItems = [];
+let admStatuses = {};
+const majorText = (codes) => codes.map((c) => admMajorNames[c] || c).join(", ");
+let admMajorNames = {};
+let admCfg = null;
+$$("#admTabs button").forEach((b) => (b.onclick = () => showAdmSub(b.dataset.sub)));
+function showAdmSub(sub) {
+  admSub = sub;
+  $$("#admTabs button").forEach((b) => b.classList.toggle("on", b.dataset.sub === sub));
+  $$("[data-sub-view]").forEach((v) => (v.hidden = v.dataset.subView !== sub));
+  ({ list: admList, stats: admStats, form: admForm, mail: admMail })[sub]();
+}
+loaders.admissions = async () => {
+  const on = hasF("admissions");
+  $("#admLocked").replaceChildren(on ? "" : el("div", { class: "locked" }, el("b", {}, "🔒 Chức năng bản Advanced. "), "Phiếu đăng ký xét tuyển ngay trong khung chat, danh sách thí sinh, phân công cán bộ, email báo thí sinh mới, thống kê theo ngành, xuất Excel. ", el("a", { href: "#system" }, "Nhập mã bản quyền →")));
+  admCfg = await api("/admin/config");
+  admMajorNames = Object.fromEntries(admCfg.admissions.majors.map((m) => [m.code || m.name, m.name || m.code]));
+  const id = Number(routeArg);
+  showAdmSub(admSub);
+  if (id) openApplicant(id);
+};
+function fillSelect(sel, items, ph) {
+  const v = sel.value;
+  sel.replaceChildren(el("option", { value: "" }, ph), ...items.map(([val, txt]) => el("option", { value: val, selected: val === v }, txt)));
+}
+function admFilter() {
+  return Object.fromEntries([...$("#admFilters").querySelectorAll("input,select")].filter((i) => i.name && i.value).map((i) => [i.name, i.value]));
+}
+async function admList() {
+  const F = $("#admFilters");
+  const a = admCfg.admissions;
+  fillSelect(F.querySelector("[name=major]"), a.majors.map((m) => [m.code || m.name, m.name || m.code]), "Mọi ngành");
+  fillSelect(F.querySelector("[name=province]"), a.provinces.map((p) => [p, p]), "Mọi tỉnh");
+  fillSelect(F.querySelector("[name=assignee]"), [["-", "(chưa phân công)"], ...a.staff.filter(Boolean).map((x) => [x, x])], "Mọi cán bộ");
+  const bs = F.querySelector("[name=bot]");
+  bs.hidden = !multi();
+  if (multi()) fillSelect(bs, ME.bots.map((b) => [b.slug, b.name]), "Mọi chatbot");
+  const d = await api("/admin/applicants?" + new URLSearchParams(admFilter()));
+  admStatuses = d.statuses;
+  fillSelect(F.querySelector("[name=status]"), Object.entries(d.statuses), "Mọi trạng thái");
+  admItems = d.items;
+  $("#admCount").textContent = `${fmt(d.items.length)} thí sinh${d.masked ? " · tài khoản Chỉ xem: số điện thoại, email được che" : ""}`;
+  $("#admExport").hidden = ME.role === "viewer";
+  const tb = $("#admTable tbody");
+  tb.replaceChildren();
+  if (!d.items.length) tb.append(el("tr", {}, el("td", { colspan: 7, class: "note" }, "Chưa có thí sinh nào." + (hasF("admissions") ? " Phiếu đăng ký hiện trên trang chat của các chatbot đã chọn ở Cấu hình phiếu." : ""))));
+  for (const x of d.items) {
+    const st = el("select", { disabled: ME.role === "viewer" }, Object.entries(d.statuses).map(([k, v]) => el("option", { value: k, selected: x.status === k }, v)));
+    st.onclick = (e) => e.stopPropagation();
+    st.onchange = () => api(`/admin/applicants/${x.id}`, { method: "PATCH", body: { status: st.value } }).then(() => (x.status = st.value), (e) => alert(e.message));
+    const tr = el("tr", {},
+      el("td", { class: "time" }, dt(x.ts), x.submissions > 1 ? el("span", { class: "tag amber", title: "Gửi phiếu nhiều lần" }, "×" + x.submissions) : null),
+      el("td", {}, el("b", {}, x.name), multi() && x.bot !== "main" ? el("span", { class: "tag" }, botName(x.bot)) : null, x.school ? el("div", { class: "note" }, x.school) : null),
+      el("td", {}, x.phone, x.email ? el("div", { class: "note" }, x.email) : null),
+      el("td", {}, majorText(x.majors)),
+      el("td", {}, x.province || ""),
+      el("td", {}, st),
+      el("td", {}, x.assignee || el("span", { class: "note" }, "—")));
+    tr.onclick = () => openApplicant(x.id);
+    tb.append(tr);
+  }
+}
+let admT = null;
+$("#admFilters").addEventListener("input", () => (clearTimeout(admT), (admT = setTimeout(admList, 300))));
+$("#admExport").onclick = () => (location.href = "../api/admin/applicants/export?" + new URLSearchParams(admFilter()));
+async function openApplicant(id) {
+  const x = await api(`/admin/applicants/${id}`).catch((e) => (alert(e.message), null));
+  if (!x) return;
+  const canEdit = ME.role !== "viewer";
+  const d = (k, v) => (v ? el("div", {}, el("b", {}, k), v) : null);
+  const st = el("select", { disabled: !canEdit }, Object.entries(admStatuses).map(([k, v]) => el("option", { value: k, selected: x.status === k }, v)));
+  const staff = admCfg.admissions.staff.filter(Boolean);
+  const asg = el("input", { list: "staffList", value: x.assignee || "", placeholder: "Tên cán bộ phụ trách", disabled: !canEdit });
+  const note = el("textarea", { rows: 2, placeholder: "Ghi chú lần liên hệ (vd. Đã gọi, thí sinh hẹn gửi học bạ tuần sau)", disabled: !canEdit });
+  const save = el("button", { class: "btn primary sm", type: "button", disabled: !canEdit }, "Lưu");
+  save.onclick = async () => {
+    try {
+      await api(`/admin/applicants/${id}`, { method: "PATCH", body: { status: st.value, assignee: asg.value.trim(), note: note.value } });
+      openApplicant(id);
+      if (admSub === "list") admList();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+  const ACT = { create: "📝", resubmit: "🔁", status: "🔄", assign: "👤", note: "💬" };
+  $("#appBody").replaceChildren(
+    el("h2", {}, x.name, " ", el("span", { class: "tag" }, admStatuses[x.status] || x.status)),
+    el("div", { class: "app-grid" },
+      d("Điện thoại", x.phone), d("Email", x.email), d("Ngày sinh", x.dob ? x.dob.split("-").reverse().join("/") : ""),
+      d("Tỉnh/thành", x.province), d("Trường THPT", x.school), d("Năm tốt nghiệp", x.grad_year),
+      d("Ngành quan tâm", majorText(x.majors)), d("Phương thức", x.method), d("Tổ hợp / điểm", [x.combo, x.score].filter(Boolean).join(" – ")),
+      d("Đăng ký lúc", dt(x.ts)), d("Cập nhật", dt(x.updated_at)), d("Chatbot", multi() ? botName(x.bot) : ""), d("Đồng ý dữ liệu cá nhân", dt(x.consent_at))),
+    x.note ? el("p", {}, el("b", {}, "Ghi chú của thí sinh: "), x.note) : null,
+    el("div", { class: "row-actions", style: "margin:8px 0 14px" }, st, asg, el("datalist", { id: "staffList" }, staff.map((s) => el("option", { value: s }))), note, save),
+    el("div", { class: "app-cols" },
+      el("div", {}, el("h3", {}, "Nhật ký liên hệ"), el("div", { class: "app-log" }, x.log.map((l) => el("div", {}, el("div", { class: "note" }, `${ACT[l.action] || "•"} ${dt(l.ts)}${l.user ? " · " + l.user : ""}`), l.text)))),
+      el("div", {}, el("h3", {}, "Hội thoại với chatbot trước khi đăng ký"), el("div", { class: "app-chat" }, x.chat.length ? x.chat.flatMap((c) => [el("div", { class: "u" }, "❓ " + c.q), el("div", { class: "a" }, (c.answer || "").replace(/\*\*|^#+ /gm, "").slice(0, 600))]) : el("p", { class: "note" }, "Không có (thí sinh mở phiếu trước khi hỏi)."))))
+  );
+  $("#appDelete").hidden = ME.role !== "admin";
+  $("#appDelete").onclick = async () => {
+    if (!confirm(`Xóa hẳn thí sinh "${x.name}" và nhật ký liên hệ? Không khôi phục được (trừ từ bản sao lưu).`)) return;
+    await api(`/admin/applicants/${id}`, { method: "DELETE" }).catch((e) => alert(e.message));
+    $("#appView").close();
+    admList();
+  };
+  if (!$("#appView").open) $("#appView").showModal();
+}
+async function admStats() {
+  const s = await api("/admin/admissions/stats");
+  const tile = (k, v, sub) => el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v), sub ? el("div", { class: "s" }, sub) : null);
+  const conv = s.total ? (((s.byStatus.enrolled || 0) / s.total) * 100).toFixed(1).replace(".", ",") + "%" : "—";
+  $("#admTiles").replaceChildren(tile("Tổng thí sinh", fmt(s.total)), tile("Đăng ký hôm nay", fmt(s.today)), tile("Chưa liên hệ quá hạn", fmt(s.stale), `trạng thái Mới quá ${admCfg.admissions.notify.staleHours} giờ`), tile("Tỷ lệ nhập học", conv, `${fmt(s.byStatus.enrolled || 0)} nhập học`));
+  const lab = (d) => `${d.date.slice(8)}/${d.date.slice(5, 7)}`;
+  columns($("#admDaily"), s.daily, { value: (d) => d.n, label: lab });
+  $("#admDaily").append(tableView(s.daily.map((d) => [lab(d), fmt(d.n)]), ["Ngày", "Đăng ký"]));
+  const bars = (items, label, val, extra) => {
+    const max = Math.max(1, ...items.map(val));
+    return items.length
+      ? el("div", { class: "hbars" }, items.map((it) => el("div", { class: "hb", style: "grid-template-columns: minmax(0,1.3fr) 1fr 64px" }, el("span", { title: label(it), style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, label(it)), el("div", { class: "t" }, el("i", { style: `width:${(val(it) / max) * 100}%` })), el("span", { class: "n" }, fmt(val(it)), extra ? el("span", { class: "quota" }, extra(it)) : null))))
+      : el("p", { class: "note" }, "Chưa có dữ liệu.");
+  };
+  $("#admFunnel").replaceChildren(bars(Object.entries(s.byStatus).map(([k, n]) => ({ k, n })), (x) => s.statuses[x.k], (x) => x.n));
+  $("#admMajors").replaceChildren(bars(s.byMajor, (x) => x.name, (x) => x.n, (x) => (x.quota ? ` / ${fmt(x.quota)}` : "")));
+  $("#admProv").replaceChildren(bars(s.byProvince, (x) => x.name, (x) => x.n));
+}
+let admEdit = null;
+function admForm() {
+  const a = structuredClone(admCfg.admissions);
+  const { bots, ...rest } = a;
+  admEdit = { bots, rest };
+  const list = ME.bots.map((b) => {
+    const c = el("input", { type: "checkbox", checked: bots.includes(b.slug) });
+    c.onchange = () => (admEdit.bots = c.checked ? [...new Set([...admEdit.bots, b.slug])] : admEdit.bots.filter((x) => x !== b.slug));
+    return el("label", { class: "check", style: "flex-direction:row;align-items:center;gap:6px;margin-right:14px" }, c, b.name);
+  });
+  $("#admBots").replaceChildren(...list);
+  $("#admFormEditor").replaceChildren(editor(admEdit.rest, ""));
+  $("#admFormSave").disabled = ME.role !== "admin";
+}
+$("#admFormSave").onclick = async () => {
+  try {
+    const r = await api("/admin/config", { method: "PUT", body: { admissions: { ...admEdit.rest, bots: admEdit.bots } } });
+    admCfg = r.config;
+    admMajorNames = Object.fromEntries(admCfg.admissions.majors.map((m) => [m.code || m.name, m.name || m.code]));
+    msg($("#admFormMsg"), "✅ Đã lưu. Tải lại trang chat để thấy phiếu mới.", "ok");
+  } catch (e) {
+    msg($("#admFormMsg"), "⚠ " + e.message, "bad");
+  }
+};
+async function admMail() {
+  const m = admCfg.mail;
+  const f = $("#mailForm");
+  for (const k of ["host", "port", "user", "pass", "from", "fromName"]) f[k].value = m[k] ?? "";
+  f.secure.checked = !!m.secure;
+  [...f.elements].forEach((i) => (i.disabled = ME.role !== "admin"));
+  const s = await api("/admin/mail/status");
+  $("#mailStatus").replaceChildren(
+    ...[
+      el("p", {}, s.ready ? "✅ Đã cấu hình tài khoản gửi." : "⚠ Chưa cấu hình: email báo thí sinh mới đang chờ trong hàng đợi."),
+      el("p", {}, `7 ngày qua: đã gửi ${fmt(s.sent7)} · đang chờ ${fmt(s.pending)} · lỗi ${fmt(s.failed7)}`),
+      s.lastError ? el("p", { class: "note" }, `Lỗi gần nhất (${dt(s.lastError.ts)}): ${s.lastError.error}`) : null,
+    ].filter(Boolean)
+  );
+  const KIND = { new: "Thí sinh mới", confirm: "Xác nhận thí sinh", daily: "Báo cáo ngày" };
+  const ST = { sent: el("span", { class: "tag green" }, "đã gửi"), pending: el("span", { class: "tag amber" }, "đang chờ"), failed: el("span", { class: "tag red" }, "lỗi") };
+  const tb = $("#mailTable tbody");
+  tb.replaceChildren(...(s.recent.length ? s.recent.map((r) => el("tr", {}, el("td", { class: "time" }, dt(r.ts)), el("td", {}, KIND[r.kind] || r.kind), el("td", {}, r.to_addr), el("td", {}, r.subject, r.error && r.status !== "sent" ? el("div", { class: "note" }, r.error) : null), el("td", {}, ST[r.status]?.cloneNode(true) || r.status, r.attempts > 1 ? ` (${r.attempts} lần)` : ""))) : [el("tr", {}, el("td", { colspan: 5, class: "note" }, "Chưa có email nào."))]));
+  if (ME.role === "admin") {
+    const au = await api("/admin/admissions/audit").catch(() => ({ items: [] }));
+    const A = { "export-applicants": "Xuất Excel", "delete-applicant": "Xóa thí sinh", "purge-applicants": "Tự xóa quá hạn" };
+    $("#admAudit").replaceChildren(au.items.length ? el("table", { class: "tbl" }, el("tbody", {}, au.items.map((r) => el("tr", {}, el("td", { class: "time" }, dt(r.ts)), el("td", {}, r.user || "hệ thống"), el("td", {}, A[r.action] || r.action), el("td", { class: "note" }, r.detail))))) : el("p", { class: "note" }, "Chưa có."));
+  }
+}
+$("#mailSave").onclick = async () => {
+  const f = $("#mailForm");
+  const mail = { host: f.host.value.trim(), port: Number(f.port.value) || 587, user: f.user.value.trim(), pass: f.pass.value, from: f.from.value.trim(), fromName: f.fromName.value.trim(), secure: f.secure.checked };
+  try {
+    const r = await api("/admin/config", { method: "PUT", body: { mail } });
+    admCfg = r.config;
+    msg($("#mailMsg"), "✅ Đã lưu.", "ok");
+    admMail();
+  } catch (e) {
+    msg($("#mailMsg"), "⚠ " + e.message, "bad");
+  }
+};
+$("#mailTest").onclick = async () => {
+  msg($("#mailMsg"), "Đang lưu và gửi thư thử…");
+  try {
+    await $("#mailSave").onclick();
+    await api("/admin/mail/test", { method: "POST", body: { to: $("#mailTestTo").value } });
+    msg($("#mailMsg"), "✅ Đã gửi thư thử. Kiểm tra hộp thư (cả mục Thư rác).", "ok");
+  } catch (e) {
+    msg($("#mailMsg"), "⚠ " + e.message, "bad");
+  }
+};
+$("#mailRetry").onclick = async () => (await api("/admin/mail/retry", { method: "POST" }).catch((e) => alert(e.message)), setTimeout(admMail, 1500));
+$("#admDailyNow").onclick = async () => {
+  const r = await api("/admin/admissions/daily-report", { method: "POST" }).catch((e) => (alert(e.message), null));
+  if (r) alert(r.ok ? "Đã đưa báo cáo vào hàng đợi gửi." : "Chưa có email nhận (Cấu hình phiếu → Email thông báo).");
+  setTimeout(admMail, 1500);
 };
 
 $("#restoreForm").onsubmit = async (e) => {

@@ -165,3 +165,27 @@ a { color: var(--navy-2); }
 .lic-warn { border-left: 4px solid #b26a00; padding: 8px 12px; background: #fff8ec; border-radius: 6px; }
 .locked { border: 1px dashed #b9c3d3; background: #f7f9fc; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+
+/* tuyển sinh */
+.subtabs { display: flex; gap: 4px; background: #eef2f8; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+.subtabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13.5px; cursor: pointer; color: #34445f; }
+.subtabs button.on { background: #fff; color: #1f3864; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.filters { flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.filters input[type=search] { min-width: 240px; }
+.filters label.note { display: flex; align-items: center; gap: 4px; }
+#admTable tbody tr { cursor: pointer; }
+#admTable tbody tr:hover { background: #f6f8fc; }
+.app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 16px; margin: 8px 0 12px; font-size: 13.5px; }
+.app-grid div b { display: block; font-size: 11.5px; color: #6b7a90; font-weight: 600; }
+.app-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.app-log { max-height: 320px; overflow: auto; font-size: 13px; }
+.app-log div { border-left: 3px solid #d0d7e2; padding: 4px 10px; margin-bottom: 6px; }
+.app-chat { max-height: 320px; overflow: auto; font-size: 13px; background: #f7f9fc; border-radius: 8px; padding: 8px 10px; }
+.app-chat .u { font-weight: 600; color: #1f3864; margin-top: 8px; }
+.app-chat .a { color: #34445f; white-space: pre-wrap; }
+.quota { font-size: 11.5px; color: #6b7a90; }
+@media (max-width: 800px) { .app-grid { grid-template-columns: 1fr 1fr; } .app-cols { grid-template-columns: 1fr; } }
+#admFormEditor > div > fieldset:first-of-type > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+#admFormEditor > div > fieldset:first-of-type fieldset { margin: 0; }
+#admFormEditor > div > fieldset:first-of-type fieldset > div { display: flex; gap: 14px; }
+.form2 label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }

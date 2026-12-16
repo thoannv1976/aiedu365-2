@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Quản trị chatbot</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="admin.css?v=3">
+<link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 <!-- CÀI ĐẶT LẦN ĐẦU -->
@@ -63,6 +63,7 @@
       <a href="#questions" data-tab="questions">💬 Hội thoại</a>
       <a href="#documents" data-tab="documents">📄 Tài liệu</a>
       <a href="#bots" data-tab="bots">🧩 Các chatbot</a>
+      <a href="#admissions" data-tab="admissions">🎓 Tuyển sinh <span class="badge" id="admBadge" hidden></span></a>
       <a href="#leads" data-tab="leads">✉ Cần hỗ trợ <span class="badge" id="leadBadge" hidden></span></a>
       <a href="#content" data-tab="content">🖊 Nội dung trang</a>
       <a href="#ai" data-tab="ai">🤖 Nguồn AI</a>
@@ -136,6 +137,65 @@
       </div>
     </section>
 
+    <section data-view="admissions" hidden>
+      <header class="vh"><h1>Tuyển sinh</h1>
+        <div class="subtabs" id="admTabs"><button data-sub="list" class="on">Danh sách thí sinh</button><button data-sub="stats">Thống kê</button><button data-sub="form">Cấu hình phiếu</button><button data-sub="mail">Email &amp; thông báo</button></div>
+      </header>
+      <div id="admLocked"></div>
+      <div data-sub-view="list">
+        <div class="tools filters" id="admFilters">
+          <input type="search" name="q" placeholder="Tìm tên, số điện thoại, email, trường THPT…">
+          <select name="status"></select><select name="major"></select><select name="province"></select><select name="assignee"></select><select name="bot" hidden></select>
+          <label class="note">Từ <input type="date" name="from"></label><label class="note">đến <input type="date" name="to"></label>
+          <button class="btn ghost" id="admExport" type="button">⬇ Xuất Excel</button>
+        </div>
+        <p class="note" id="admCount"></p>
+        <div class="card flush"><table class="tbl" id="admTable"><thead><tr><th>Ngày đăng ký</th><th>Họ tên</th><th>Điện thoại</th><th>Ngành quan tâm</th><th>Tỉnh/thành</th><th>Trạng thái</th><th>Phụ trách</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div data-sub-view="stats" hidden>
+        <div class="tiles" id="admTiles"></div>
+        <div class="grid2">
+          <div class="card"><h2>Đăng ký theo ngày (30 ngày)</h2><div id="admDaily" class="chart"></div></div>
+          <div class="card"><h2>Theo trạng thái</h2><div id="admFunnel"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h2>Theo ngành (so với chỉ tiêu)</h2><div id="admMajors"></div></div>
+          <div class="card"><h2>Theo tỉnh/thành</h2><div id="admProv"></div></div>
+        </div>
+      </div>
+      <div data-sub-view="form" hidden>
+        <p class="note">Phiếu hiện trên các chatbot được chọn. Họ tên, số điện thoại, ngành quan tâm và ô đồng ý dữ liệu cá nhân luôn bắt buộc. Danh sách ngành để trống: thí sinh tự gõ tên ngành.</p>
+        <div class="card"><h2>Chatbot hiện phiếu đăng ký</h2><div id="admBots" class="chips"></div></div>
+        <div id="admFormEditor" class="jsonform"></div>
+        <div class="row-actions"><button class="btn primary" id="admFormSave" type="button">Lưu cấu hình</button></div>
+        <div id="admFormMsg" class="msgbox" hidden></div>
+      </div>
+      <div data-sub-view="mail" hidden>
+        <div class="grid2">
+          <div class="card"><h2>Tài khoản gửi email của Nhà trường</h2>
+            <p class="note">Gmail / Google Workspace: máy chủ smtp.gmail.com, cổng 587, tên đăng nhập là địa chỉ Gmail, mật khẩu là <b>mật khẩu ứng dụng</b> (Tài khoản Google → Bảo mật → Mật khẩu ứng dụng). Microsoft 365: smtp.office365.com, cổng 587. Email đi thẳng từ máy chủ của trường, không qua AIEDU365.</p>
+            <form id="mailForm" class="form2">
+              <label>Máy chủ SMTP<input name="host" placeholder="smtp.gmail.com"></label>
+              <label>Cổng<input name="port" type="number" min="1" max="65535"></label>
+              <label>Tên đăng nhập<input name="user" autocomplete="off"></label>
+              <label>Mật khẩu<input name="pass" type="password" autocomplete="new-password"></label>
+              <label>Địa chỉ gửi (From)<input name="from" type="email" placeholder="tuyensinh@truong.edu.vn"></label>
+              <label>Tên người gửi<input name="fromName" placeholder="Ban Tuyển sinh"></label>
+              <label class="check full"><input type="checkbox" name="secure"> Dùng SSL ngay từ đầu (cổng 465)</label>
+            </form>
+            <div class="row-actions"><button class="btn primary" id="mailSave" type="button">Lưu</button><input id="mailTestTo" type="email" placeholder="Email nhận thư thử"><button class="btn ghost" id="mailTest" type="button">Gửi thử</button></div>
+            <div id="mailMsg" class="msgbox" hidden></div>
+          </div>
+          <div class="card"><h2>Trạng thái gửi email</h2><div id="mailStatus"></div>
+            <div class="row-actions"><button class="btn ghost sm" id="mailRetry" type="button">Gửi lại email lỗi</button><button class="btn ghost sm" id="admDailyNow" type="button">Gửi báo cáo ngày ngay</button></div>
+          </div>
+        </div>
+        <div class="card flush"><table class="tbl" id="mailTable"><thead><tr><th>Thời gian</th><th>Loại</th><th>Gửi tới</th><th>Tiêu đề</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+        <div class="card"><h2>Nhật ký xuất dữ liệu / xóa thí sinh</h2><div id="admAudit"></div></div>
+      </div>
+      <dialog id="appView"><div class="reg" style="max-width:900px;width:min(900px,92vw)"><div id="appBody"></div><div class="reg-actions"><button class="btn ghost" id="appDelete" type="button">Xóa thí sinh</button><button class="btn primary" onclick="this.closest('dialog').close()">Đóng</button></div></div></dialog>
+    </section>
+
     <section data-view="leads" hidden>
       <header class="vh"><h1>Người cần hỗ trợ</h1><div class="tools"><select id="lFilter"><option value="">Tất cả</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="done">Đã xong</option><option value="closed">Đóng</option></select><button class="btn ghost" id="lExport">Xuất Excel (CSV)</button></div></header>
       <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th class="botcol">Chatbot</th><th>Họ tên</th><th>Đơn vị</th><th>Liên hệ</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
@@ -186,6 +246,6 @@
   </main>
 </div>
 <div id="tip" class="tip" hidden></div>
-<script type="module" src="admin.js?v=3"></script>
+<script type="module" src="admin.js?v=7"></script>
 </body>
 </html>

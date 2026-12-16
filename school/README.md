@@ -29,7 +29,15 @@ Quên mật khẩu: `node server/main.js --reset-password <tên đăng nhập>` 
 
 - **Miễn phí:** 1 chatbot, tối đa 50 tài liệu, 2 tài khoản quản trị.
 - **Advanced:** mở bằng mã bản quyền do AIEDU365 cấp (Quản trị → Sao lưu & hệ thống → Bản quyền). Mã ghi tên trường, hạn dùng, số chatbot tối đa và các chức năng; chatbot kiểm tra chữ ký số Ed25519 ngay trên máy, không cần Internet. Hết hạn thì tự về bản Miễn phí, dữ liệu giữ nguyên.
-- Chức năng đã có trong v1.1.0: **nhiều chatbot** (mỗi phòng/khoa một chatbot với lời chào, phạm vi, câu hỏi gợi ý, màu, kho tài liệu, link `/?bot=<mã>` và nút chat `data-bot="<mã>"` riêng), không giới hạn tài liệu. Danh sách chức năng: `server/lib/features.js` (`AVAILABLE` = đã có).
+- Chức năng đã có: **nhiều chatbot** (v1.1.0) (mỗi phòng/khoa một chatbot với lời chào, phạm vi, câu hỏi gợi ý, màu, kho tài liệu, link `/?bot=<mã>` và nút chat `data-bot="<mã>"` riêng), không giới hạn tài liệu. Danh sách chức năng: `server/lib/features.js` (`AVAILABLE` = đã có).
+
+### Tuyển sinh (v1.2.0, chức năng `admissions`)
+
+- Phiếu đăng ký xét tuyển / tư vấn ngay trong khung chat (nút "🎓 Đăng ký xét tuyển" + lời mời sau câu hỏi về tuyển sinh, tối đa 1 lần mỗi cuộc hội thoại, ngành điền sẵn theo câu hỏi). Bật cho từng chatbot ở Quản trị → Tuyển sinh → Cấu hình phiếu.
+- Ô đồng ý xử lý dữ liệu cá nhân (Nghị định 13/2023/NĐ-CP) bắt buộc; dữ liệu tự xóa sau `retentionMonths` (mặc định 24 tháng); xuất Excel và xóa thí sinh được ghi nhật ký; vai Chỉ xem không thấy số điện thoại/email.
+- Cùng số điện thoại gửi lại → gộp vào phiếu cũ. Ô bẫy chống chương trình tự động, giới hạn 30 phiếu/giờ/IP.
+- Email qua SMTP của trường (`server/lib/mail.js`, nodemailer), có hàng đợi tự gửi lại; phân công email theo mã ngành; báo cáo cuối ngày; email xác nhận cho thí sinh (tùy chọn).
+- Danh sách, lọc, trạng thái (Mới → Đã liên hệ → Đã nộp hồ sơ → Trúng tuyển → Nhập học / Không theo học), phân công cán bộ, nhật ký liên hệ, hội thoại trước khi đăng ký, thống kê theo ngày/ngành (so chỉ tiêu)/tỉnh/trạng thái, xuất .xlsx (`server/lib/xlsx.js`).
 
 ### Cấp mã bản quyền (chỉ tại máy AIEDU365)
 

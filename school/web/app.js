@@ -27,6 +27,7 @@ const state = {
 };
 localStorage.setItem("chat_uid", state.uid);
 const saveHist = () => sessionStorage.setItem(HIST_KEY, JSON.stringify(state.history.slice(-30)));
+const INV_KEY = "adm_invited" + (BOT ? "_" + BOT : "");
 
 // ---------------- markdown tối giản, an toàn ----------------
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -207,11 +208,12 @@ async function ask(q) {
   let qid = null;
   let docs = [];
   let saving = null;
+  let invite = null;
   try {
     const r = await fetch(`${API}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: state.history.slice(-10), uid: state.uid, bot: BOT, page: document.referrer || location.href }),
+      body: JSON.stringify({ messages: state.history.slice(-10), uid: state.uid, bot: BOT, invited: !!sessionStorage.getItem(INV_KEY), page: document.referrer || location.href }),
       signal: state.ctrl.signal,
     });
     if (!r.ok || !r.body) {
@@ -240,6 +242,7 @@ async function ask(q) {
           } else if (ev === "meta") docs = d.docs || [];
           else if (ev === "done") qid = d.qid;
           else if (ev === "saving") saving = d.message;
+          else if (ev === "invite") invite = d;
           else if (ev === "error") throw new Error(d.error);
         }
       }
@@ -253,6 +256,10 @@ async function ask(q) {
     if (!raw.trim()) throw new Error("Chưa nhận được câu trả lời, vui lòng hỏi lại.");
     renderBot(bubble, raw, true, qid, docs);
     state.history.push({ role: "assistant", content: splitAnswer(raw).text });
+    if (invite && state.cfg.admissions && !sessionStorage.getItem(INV_KEY)) {
+      sessionStorage.setItem(INV_KEY, "1");
+      wrap.after(inviteCard(invite.majors || []));
+    }
     saveHist();
     setTimeout(loadRecent, 1500);
   } catch (e) {
@@ -274,6 +281,106 @@ async function ask(q) {
     state.ctrl = null;
     scrollDown();
   }
+}
+
+// ---------------- tuyển sinh: lời mời + phiếu đăng ký trong khung chat ----------------
+function inviteCard(majors) {
+  return el(
+    "div",
+    { class: "msg bot" },
+    el("div", { class: "avatar" }, "AI"),
+    el("div", { class: "bubble invite" }, el("p", {}, "🎓 Bạn muốn được cán bộ tuyển sinh tư vấn trực tiếp? Để lại thông tin, Nhà trường sẽ liên hệ với bạn."), el("button", { class: "btn primary", type: "button", onclick: () => openAdmission(majors) }, "📝 Đăng ký tư vấn / xét tuyển"))
+  );
+}
+let admForm = null;
+async function openAdmission(preset = []) {
+  switchTab("chat");
+  $("#welcome")?.remove();
+  const open = box.querySelector(".adm-card form");
+  const reveal = (n) => box.scrollTo({ top: box.scrollTop + n.getBoundingClientRect().top - box.getBoundingClientRect().top - 8, behavior: "smooth" }); // chỉ cuộn khung chat, không cuộn cả trang
+  if (open) return reveal(open);
+  try {
+    admForm = admForm || (await (await fetch(`${API}/admissions/form${BQ}`)).json());
+  } catch {
+    admForm = null;
+  }
+  if (!admForm || admForm.error) return alert(admForm?.error || "Không tải được phiếu đăng ký.");
+  const F = admForm;
+  const f = el("form", { class: "adm-form", novalidate: "" });
+  const field = (key, label, input, req) => (F.fields[key] && !F.fields[key].on ? null : el("label", { class: "f-" + key }, label + (req || F.fields[key]?.required ? " *" : ""), input));
+  const inp = (name, attrs = {}) => el("input", { name, ...attrs });
+  const select = (name, opts, ph) => {
+    const s = el("select", { name }, el("option", { value: "" }, ph));
+    for (const o of opts) s.append(Object.assign(el("option", { value: o }), { textContent: o }));
+    return s;
+  };
+  // ngành quan tâm (chọn tối đa 3)
+  let majorBox;
+  if (F.majors.length) {
+    majorBox = el("div", { class: "majors" });
+    const boxes = F.majors.map((m) => {
+      const c = el("input", { type: "checkbox", name: "majors", value: m.code });
+      c.checked = preset.includes(m.code);
+      majorBox.append(el("label", {}, c, " " + m.name));
+      return c;
+    });
+    const limit = () => {
+      const n = boxes.filter((b) => b.checked).length;
+      boxes.forEach((b) => (b.disabled = !b.checked && n >= 3));
+    };
+    boxes.forEach((b) => (b.onchange = limit));
+    limit();
+  } else majorBox = inp("majors", { maxlength: "120", placeholder: "vd. Quản trị kinh doanh" });
+  f.append(
+    el("h3", {}, F.title),
+    el("p", { class: "muted small" }, F.intro),
+    el(
+      "div",
+      { class: "adm-grid" },
+      field("name", "Họ và tên", inp("name", { maxlength: "100", autocomplete: "name" }), true),
+      field("phone", "Số điện thoại", inp("phone", { maxlength: "20", inputmode: "tel", autocomplete: "tel" }), true),
+      field("dob", "Ngày sinh", inp("dob", { type: "date", max: new Date().toISOString().slice(0, 10) })),
+      field("email", "Email", inp("email", { type: "email", maxlength: "120", autocomplete: "email" })),
+      field("province", "Tỉnh/thành", select("province", F.provinces, "– Chọn –")),
+      field("school", "Trường THPT", inp("school", { maxlength: "150" })),
+      field("gradYear", "Năm tốt nghiệp THPT", inp("gradYear", { inputmode: "numeric", maxlength: "4", placeholder: String(new Date().getFullYear() + (new Date().getMonth() > 7 ? 1 : 0)) })),
+      field("method", "Phương thức xét tuyển", select("method", F.methods, "– Chọn –")),
+      field("combo", "Tổ hợp xét tuyển", inp("combo", { maxlength: "30", placeholder: "vd. A00, D01" })),
+      field("score", "Điểm dự kiến", inp("score", { maxlength: "6", inputmode: "decimal", placeholder: "vd. 24,5" }))
+    ),
+    el("div", { class: "f-majors" }, el("span", { class: "lbl" }, "Ngành quan tâm * " + (F.majors.length ? "(chọn tối đa 3)" : "")), majorBox),
+    F.fields.note?.on ? el("label", { class: "f-note" }, "Câu hỏi / ghi chú thêm", el("textarea", { name: "note", rows: "2", maxlength: "1000" })) : null,
+    el("input", { name: "website", tabindex: "-1", autocomplete: "off", class: "hp", "aria-hidden": "true" }),
+    el("label", { class: "consent" }, el("input", { type: "checkbox", name: "consent" }), el("span", {}, F.consent)),
+    el("p", { class: "adm-msg small", role: "alert" }),
+    el("div", { class: "adm-actions" }, el("button", { class: "btn ghost", type: "button", onclick: () => card.remove() }, "Đóng"), el("button", { class: "btn primary", type: "submit" }, "Gửi đăng ký"))
+  );
+  const card = el("div", { class: "msg bot adm-card" }, el("div", { class: "avatar" }, "AI"), el("div", { class: "bubble" }, f));
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    const data = Object.fromEntries(fd);
+    data.majors = F.majors.length ? fd.getAll("majors") : [String(data.majors || "").trim()].filter(Boolean);
+    data.consent = !!fd.get("consent");
+    Object.assign(data, { bot: BOT, uid: state.uid, page: document.referrer || location.href });
+    const m = f.querySelector(".adm-msg");
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    m.textContent = "Đang gửi…";
+    try {
+      const r = await fetch(`${API}/admissions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Gửi chưa được, vui lòng thử lại.");
+      sessionStorage.setItem(INV_KEY, "1");
+      f.replaceWith(el("div", { class: "adm-done" }, el("p", {}, "✅ " + (d.thanks || "Đã nhận thông tin đăng ký."))));
+    } catch (err) {
+      m.textContent = "⚠ " + err.message;
+      btn.disabled = false;
+    }
+  };
+  box.append(card);
+  reveal(card);
+  f.querySelector("input[name=name]")?.focus({ preventScroll: true });
 }
 
 function autosize() {
@@ -401,6 +508,11 @@ async function init() {
   if (o.website) $("#brandLink").href = o.website;
   if (o.hotline) Object.assign($("#hotline"), { hidden: false, href: "tel:" + o.hotline.replace(/\s/g, ""), textContent: "☎ " + o.hotline });
   $("#btnContact").hidden = !cfg.leadForm;
+  if (cfg.admissions) {
+    const b = el("button", { class: "btn primary adm-btn", type: "button", onclick: () => openAdmission([]), "aria-label": "Đăng ký xét tuyển" }, "🎓 Đăng ký", el("span", { class: "hide-sm" }, " xét tuyển"));
+    $(".top-actions").append(b);
+    $("#btnContact").classList.replace("primary", "ghost");
+  }
   // nhiều chatbot: cho người hỏi chuyển sang chatbot của phòng/khoa khác
   if (cfg.bots?.length > 1) {
     const sel = el("select", { id: "botSwitch", "aria-label": "Chọn chatbot" });

@@ -54,6 +54,46 @@ export const DEFAULT_CONFIG = {
   },
   leadForm: true,
   server: { port: 8787 },
+  // Tuyển sinh (bản Advanced): phiếu đăng ký trong chat
+  admissions: {
+    bots: ["main"], // chatbot hiện phiếu đăng ký
+    invite: true, // chatbot mời đăng ký khi hỏi về tuyển sinh (tối đa 1 lần mỗi cuộc hội thoại)
+    title: "Đăng ký xét tuyển / tư vấn tuyển sinh",
+    intro: "Để lại thông tin, cán bộ tuyển sinh sẽ liên hệ tư vấn cho bạn trong 1–2 ngày làm việc.",
+    // họ tên, số điện thoại, ngành quan tâm, đồng ý dữ liệu cá nhân luôn bắt buộc
+    fields: {
+      dob: { on: true, required: false },
+      email: { on: true, required: false },
+      province: { on: true, required: true },
+      school: { on: true, required: false },
+      gradYear: { on: true, required: false },
+      method: { on: true, required: false },
+      combo: { on: true, required: false },
+      score: { on: true, required: false },
+      note: { on: true, required: false },
+    },
+    majors: [], // [{ code, name, quota }]
+    methods: ["Xét kết quả thi tốt nghiệp THPT", "Xét học bạ THPT", "Xét tuyển thẳng", "Xét kết quả đánh giá năng lực / tư duy"],
+    provinces: ["Hà Nội", "Huế", "Hải Phòng", "Đà Nẵng", "TP. Hồ Chí Minh", "Cần Thơ", "An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La", "Tây Ninh", "Thái Nguyên", "Thanh Hóa", "Tuyên Quang", "Vĩnh Long", "Khác / nước ngoài"],
+    consent: "Tôi đồng ý để Nhà trường thu thập và xử lý thông tin cá nhân nêu trên nhằm tư vấn tuyển sinh và xử lý hồ sơ xét tuyển, theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân. Thông tin được lưu tối đa {thang} tháng và không cung cấp cho bên thứ ba.",
+    thanks: "Cảm ơn bạn đã đăng ký! Cán bộ tuyển sinh sẽ liên hệ với bạn trong 1–2 ngày làm việc.",
+    retentionMonths: 24,
+    staff: [], // cán bộ phụ trách để phân công: ["Nguyễn Văn A <a@truong.edu.vn>", …]
+    notify: {
+      defaultTo: "", // email nhận phiếu khi ngành chưa phân công (nhiều email cách nhau dấu phẩy)
+      routing: [], // [{ major: "mã ngành", to: "email, email" }]
+      dailyReport: false,
+      dailyHour: 17,
+      staleHours: 48,
+    },
+    confirm: {
+      on: false,
+      subject: "Xác nhận đăng ký tư vấn tuyển sinh – {truong}",
+      body: "Chào {ho_ten},\n\n{truong} đã nhận thông tin đăng ký của bạn (ngành quan tâm: {nganh}). Cán bộ tuyển sinh sẽ liên hệ qua số điện thoại {dien_thoai} trong 1–2 ngày làm việc.\n\nTrân trọng,\nBan Tuyển sinh – {truong}",
+    },
+  },
+  // Gửi email bằng tài khoản của Nhà trường (Gmail/Google Workspace: mật khẩu ứng dụng; Microsoft 365; máy chủ mail riêng)
+  mail: { host: "", port: 587, secure: false, user: "", pass: "", from: "", fromName: "" },
 };
 
 let cache = null;
@@ -83,6 +123,8 @@ export function saveConfig(patch) {
     const k = patch?.ai?.[p]?.apiKey;
     if (k !== undefined && (k === "" || /^•+/.test(k))) delete patch.ai[p].apiKey;
   }
+  const mp = patch?.mail?.pass;
+  if (mp !== undefined && (mp === "" || /^•+/.test(mp))) delete patch.mail.pass;
   const next = merge(cur, patch);
   next.limits.perHourLimit = clampInt(next.limits.perHourLimit, 1, 1000, 20);
   next.limits.perIpHourLimit = clampInt(next.limits.perIpHourLimit, 1, 10000, 100);
@@ -101,6 +143,7 @@ export function publicAdminConfig() {
     const k = c.ai[p].apiKey;
     c.ai[p].apiKey = k ? "••••••••" + k.slice(-4) : "";
   }
+  c.mail.pass = c.mail.pass ? "••••••••" : "";
   return c;
 }
 

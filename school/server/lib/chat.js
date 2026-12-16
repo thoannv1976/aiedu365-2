@@ -5,6 +5,7 @@ import { getConfig } from "./config.js";
 import { chatStream, embedTarget } from "./providers.js";
 import { search, docsForBot } from "./docs.js";
 import { resolveBot, botView, multibotOn } from "./bots.js";
+import { admissionsOn, inviteFor } from "./admissions.js";
 
 export const hash = (s) => createHash("sha256").update(String(s) + "|aiedu365-school").digest("hex").slice(0, 20);
 
@@ -155,6 +156,11 @@ export async function handleChat({ body, ip, send, signal }) {
     Math.round(found.topScore * 1000) / 1000, isShareable(q, found.topScore) ? 1 : 0, /chưa nêu|chưa có thông tin/i.test(clean) ? 1 : 0,
     usage.in, usage.out, usage.embed, cost, Date.now() - t0, r.provider, r.model, base.uid, base.page, bot
   );
+  // tuyển sinh: mời điền phiếu (tối đa 1 lần mỗi cuộc hội thoại – trang chat báo body.invited)
+  if (!body.invited && admissionsOn(bot) && getConfig().admissions.invite) {
+    const inv = inviteFor(q, clean);
+    if (inv) send("invite", inv);
+  }
   send("done", { qid: Number(ins.lastInsertRowid), ms: Date.now() - t0 });
 }
 

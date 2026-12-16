@@ -12,4 +12,4 @@ export const FEATURES = {
 };
 
 /** Chức năng đã có trong phiên bản này (các chức năng khác của mã bản quyền tự mở khi cập nhật phiên bản). */
-export const AVAILABLE = ["multibot"];
+export const AVAILABLE = ["multibot", "admissions"];

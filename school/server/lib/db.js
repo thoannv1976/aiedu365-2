@@ -41,6 +41,19 @@ CREATE TABLE IF NOT EXISTS usage_day (
   day TEXT PRIMARY KEY, questions INTEGER DEFAULT 0, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
   tokens_embed INTEGER DEFAULT 0, cost REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS rl (key TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS applicants (
+  id INTEGER PRIMARY KEY, ts TEXT NOT NULL, updated_at TEXT NOT NULL, bot TEXT NOT NULL DEFAULT 'main',
+  name TEXT NOT NULL, dob TEXT, phone TEXT, phone_norm TEXT, email TEXT, province TEXT, school TEXT, grad_year TEXT,
+  majors TEXT, method TEXT, combo TEXT, score TEXT, note TEXT, extra TEXT,
+  status TEXT NOT NULL DEFAULT 'new', assignee TEXT, uid TEXT, page TEXT, consent_at TEXT, submissions INTEGER DEFAULT 1);
+CREATE INDEX IF NOT EXISTS applicants_phone ON applicants(phone_norm);
+CREATE INDEX IF NOT EXISTS applicants_ts ON applicants(ts);
+CREATE TABLE IF NOT EXISTS applicant_log (
+  id INTEGER PRIMARY KEY, applicant_id INTEGER NOT NULL REFERENCES applicants(id) ON DELETE CASCADE, ts TEXT NOT NULL, user TEXT, action TEXT, text TEXT);
+CREATE TABLE IF NOT EXISTS mail_queue (
+  id INTEGER PRIMARY KEY, ts TEXT NOT NULL, kind TEXT, to_addr TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER DEFAULT 0, next_try INTEGER DEFAULT 0, error TEXT, sent_at TEXT);
+CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, ts TEXT NOT NULL, user TEXT, action TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS bots (
   id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, data TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0, created_at TEXT NOT NULL);
 `;

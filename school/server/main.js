@@ -13,9 +13,11 @@ import { handleChat, recentQuestions, saveFeedback, saveLead, savingState, month
 import { makeBackup, restoreBackup } from "./lib/backup.js";
 import { limits, licenseInfo, activateLicense, removeLicense, FEATURES } from "./lib/license.js";
 import { AVAILABLE } from "./lib/features.js";
+import * as ADM from "./lib/admissions.js";
+import { mailStatus, sendTest, retryFailed } from "./lib/mail.js";
 import { listBots, resolveBot, botView, publicBots, createBot, updateBot, deleteBot, MAIN } from "./lib/bots.js";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
@@ -68,6 +70,7 @@ function publicConfig(slug) {
     org: { ...c.org, color: v.color },
     bot: { slug: v.slug, name: v.bot.name, tagline: v.bot.tagline, welcome: v.bot.welcome, addressing: v.bot.addressing },
     bots: publicBots(),
+    admissions: ADM.admissionsOn(v.slug) ? { title: getConfig().admissions.title } : null,
     site: v.site,
     leadForm: c.leadForm,
     saving: sv.saving,
@@ -127,6 +130,28 @@ async function handleApi(req, res, url) {
       }
     }
     return res.end();
+  }
+  if (p === "/api/admissions/form" && M === "GET") {
+    const f = ADM.formConfig(qbot);
+    return f ? send(res, 200, f) : send(res, 404, { error: "Chatbot này chưa bật phiếu đăng ký tuyển sinh." });
+  }
+  if (p === "/api/admissions" && M === "POST") {
+    if (tooMany("adm" + ip, 30)) return send(res, 429, { error: "Bạn đã gửi nhiều lần, vui lòng thử lại sau." });
+    let b;
+    try {
+      b = await readBody(req);
+    } catch {
+      return send(res, 400, { error: "Yêu cầu không hợp lệ" });
+    }
+    if (!ADM.admissionsOn(b.bot)) return send(res, 404, { error: "Chatbot này chưa bật phiếu đăng ký tuyển sinh." });
+    if (b.website) return send(res, 200, { ok: true, thanks: getConfig().admissions.thanks }); // ô ẩn bẫy chương trình tự động
+    try {
+      const r = ADM.submitApplication(b, { uid: hash((typeof b.uid === "string" && b.uid) || ip), page: String(b.page || "").slice(0, 300) });
+      return send(res, 200, { ok: true, thanks: r.thanks });
+    } catch (e) {
+      if (!e.status) console.error("admissions", e);
+      return send(res, e.status || 500, { error: e.status ? e.message : "Lỗi máy chủ, vui lòng thử lại." });
+    }
   }
   if (p === "/api/feedback" && M === "POST") {
     if (tooMany("fb" + ip, 300)) return send(res, 429, { error: "Quá nhiều" });
@@ -313,6 +338,37 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true });
     }
 
+    // tuyển sinh
+    if (a.startsWith("/applicants") || a.startsWith("/admissions") || a.startsWith("/mail")) {
+      const f = Object.fromEntries(["status", "major", "province", "bot", "from", "to", "q", "assignee"].map((k) => [k, url.searchParams.get(k) || ""]));
+      const mask = user.role === "viewer";
+      if (a === "/applicants" && M === "GET") return need("view"), send(res, 200, { items: ADM.listApplicants(f, mask), statuses: ADM.STATUSES, masked: mask });
+      if (a === "/applicants/export" && M === "GET") {
+        need("edit");
+        const buf = ADM.exportApplicants(f, user);
+        res.writeHead(200, { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="thi-sinh-${vnDate()}.xlsx"`, "Content-Length": buf.length, "Cache-Control": "no-store" });
+        return res.end(buf);
+      }
+      m = a.match(/^\/applicants\/(\d+)$/);
+      if (m && M === "GET") {
+        need("view");
+        const r = ADM.getApplicant(Number(m[1]), mask);
+        return r ? send(res, 200, r) : send(res, 404, { error: "Không tìm thấy thí sinh" });
+      }
+      if (m && M === "PATCH") return need("edit"), ADM.updateApplicant(Number(m[1]), await readBody(req), user), send(res, 200, { ok: true });
+      if (m && M === "DELETE") return need("admin"), ADM.deleteApplicant(Number(m[1]), user), send(res, 200, { ok: true });
+      if (a === "/admissions/stats" && M === "GET") return need("view"), send(res, 200, ADM.admissionStats());
+      if (a === "/admissions/audit" && M === "GET") return need("admin"), send(res, 200, { items: ADM.auditLog(50) });
+      if (a === "/admissions/daily-report" && M === "POST") return need("admin"), send(res, 200, { ok: ADM.dailyReport() });
+      if (a === "/mail/status" && M === "GET") return need("view"), send(res, 200, mailStatus());
+      if (a === "/mail/test" && M === "POST") {
+        need("admin");
+        const b = await readBody(req);
+        return send(res, 200, await sendTest(b.to));
+      }
+      if (a === "/mail/retry" && M === "POST") return need("admin"), retryFailed(), send(res, 200, { ok: true });
+    }
+
     // người quan tâm
     if (a === "/leads" && M === "GET") return need("view"), send(res, 200, { items: qa("SELECT * FROM leads ORDER BY id DESC LIMIT 2000") });
     m = a.match(/^\/leads\/(\d+)$/);
@@ -423,6 +479,15 @@ server.on("error", (e) => {
   console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang được phần mềm khác dùng. Đổi cổng khi cài đặt hoặc tắt phần mềm đó.` : e);
   process.exit(1);
 });
+ADM.setBaseUrl(lanAddresses()[0] || `http://localhost:${PORT}`);
+setInterval(() => {
+  try {
+    ADM.tick();
+  } catch (e) {
+    console.error("tick", e.message);
+  }
+}, 60000).unref();
+setTimeout(() => ADM.tick(), 5000).unref();
 server.listen(PORT, HOST, () => {
   console.log(`Chatbot AIEDU365 v${VERSION} – dữ liệu: ${DATA_DIR}`);
   console.log(`Mở trên máy này: http://localhost:${PORT}   Quản trị: http://localhost:${PORT}/admin/`);

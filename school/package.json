@@ -1,6 +1,6 @@
 {
   "name": "aiedu365-chatbot-truong",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Chatbot hỏi đáp theo tài liệu của trường – bản cài trên máy chủ nội bộ (AIEDU365)",
   "private": true,
   "type": "module",
@@ -16,6 +16,7 @@
     "@anthropic-ai/sdk": "^1.21.0",
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.4",
+    "nodemailer": "^10.6.7",
     "unpdf": "^3.1.0"
   }
 }

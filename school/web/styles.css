@@ -222,3 +222,31 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 /* chọn chatbot (bản Advanced: nhiều chatbot) */
 #botSwitch { height: 38px; max-width: 240px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
 @media (max-width: 640px) { #botSwitch { max-width: 140px; font-size: 13px; } }
+
+/* tuyển sinh: lời mời + phiếu đăng ký */
+.bubble.invite { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: #fff8ec !important; border-color: #f0d9a8 !important; }
+.adm-card .bubble { background: #fff !important; }
+.adm-form h3 { margin: 0 0 4px; font-size: 16px; color: var(--navy); }
+.adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 10px 0; }
+.adm-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.adm-form input:not([type=checkbox]), .adm-form select, .adm-form textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.adm-form input:focus, .adm-form select:focus, .adm-form textarea:focus { outline: 2px solid var(--navy-soft); border-color: var(--navy-2); }
+.f-majors { margin: 6px 0 10px; font-size: 13px; color: var(--ink-2); }
+.f-majors .lbl { display: block; margin-bottom: 6px; }
+.majors { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px 12px; }
+.majors label { flex-direction: row !important; align-items: center; gap: 6px; color: var(--ink) !important; }
+.adm-form .consent { flex-direction: row; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-size: 12.5px; line-height: 1.45; }
+.adm-form .consent input { margin-top: 3px; flex: none; }
+.adm-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.adm-msg { color: #b3261e; min-height: 1em; margin: 4px 0; }
+.adm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.adm-done p { margin: 0; font-weight: 600; color: #1a7f4b; }
+@media (max-width: 640px) { .adm-grid { grid-template-columns: 1fr; } .adm-btn { padding: 8px 10px; font-size: 13px; } }
+@media (max-width: 640px) {
+  .top-actions { gap: 6px; }
+  .topbar:has(#botSwitch) #btnContact, .topbar:has(.adm-btn) #btnContact { display: none; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand-text { min-width: 0; }
+  .brand-text b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #botSwitch { max-width: 118px; }
+}
