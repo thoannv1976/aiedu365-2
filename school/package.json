@@ -1,0 +1,21 @@
+{
+  "name": "aiedu365-chatbot-truong",
+  "version": "1.0.0",
+  "description": "Chatbot hỏi đáp theo tài liệu của trường – bản cài trên máy chủ nội bộ (AIEDU365)",
+  "private": true,
+  "type": "module",
+  "main": "server/main.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/main.js",
+    "dev": "AIEDU_DATA=./data node --watch server/main.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "unpdf": "^3.1.0"
+  }
+}

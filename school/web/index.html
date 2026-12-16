@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trợ lý hỏi đáp</title>
+<meta name="theme-color" content="#1F3864">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" id="brandLink" href="#" target="_top">
+      <span class="logo-box" id="logoBox">AI</span>
+      <span class="brand-text"><b id="orgName">…</b><small id="botTagline"></small></span>
+    </a>
+    <nav class="top-actions">
+      <a class="btn ghost hide-sm" id="hotline" href="#" hidden></a>
+      <button class="btn primary" id="btnContact" type="button" hidden>✉ Để lại thông tin</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left" id="panelLeft" aria-label="Câu hỏi">
+      <section class="card">
+        <h2>Câu hỏi thường gặp</h2>
+        <div id="faq" class="faq"></div>
+      </section>
+      <section class="card">
+        <h2>Câu hỏi gần đây <span class="live-dot" title="Cập nhật tự động"></span></h2>
+        <ul id="recent" class="qlist"><li class="muted">Đang tải…</li></ul>
+      </section>
+    </aside>
+
+    <section class="chat" aria-label="Hỏi đáp">
+      <div class="saving-banner" id="savingBanner" hidden></div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" maxlength="1500" placeholder="Nhập câu hỏi… (Enter để gửi)" aria-label="Câu hỏi"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Gửi">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer" id="disclaimer">Trợ lý AI trả lời dựa trên văn bản, tài liệu của Nhà trường; câu hỏi được lưu lại để cải thiện chất lượng. Thông tin quan trọng xin đối chiếu văn bản gốc hoặc liên hệ Nhà trường.</p>
+    </section>
+
+    <aside class="panel right" id="panelRight" aria-label="Thông báo và tài liệu">
+      <section class="card" id="noticeCard" hidden>
+        <h2>Thông báo</h2>
+        <div id="notices"></div>
+      </section>
+      <section class="card" id="docCard" hidden>
+        <h2>Tài liệu tham khảo</h2>
+        <ul id="docs" class="doclist"></ul>
+      </section>
+      <section class="card contact">
+        <h2>Liên hệ</h2>
+        <ul id="contacts" class="contacts"></ul>
+      </section>
+      <p class="note muted small" style="text-align:center">Chatbot AIEDU365 · <a href="admin/">Quản trị</a></p>
+    </aside>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="left" type="button"><span>❓</span>Câu hỏi</button>
+    <button data-tab="chat" class="active" type="button"><span>💬</span>Hỏi đáp</button>
+    <button data-tab="right" type="button"><span>📄</span>Tài liệu &amp; liên hệ</button>
+  </nav>
+</div>
+
+<dialog id="leadDialog">
+  <form class="reg" id="leadForm">
+    <h2>Để lại thông tin để được hỗ trợ</h2>
+    <p class="muted small">Nhà trường sẽ liên hệ lại. Thông tin chỉ dùng để trả lời, hỗ trợ bạn.</p>
+    <div class="lead-grid">
+      <label>Họ và tên *<input name="name" required maxlength="100" autocomplete="name"></label>
+      <label>Đơn vị / lớp / trường THPT<input name="org" maxlength="200"></label>
+      <label>Số điện thoại<input name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>
+      <label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    </div>
+    <label class="small">Nội dung cần hỗ trợ<textarea name="note" rows="3" maxlength="1000"></textarea></label>
+    <p id="leadMsg" class="small"></p>
+    <div class="reg-actions"><button class="btn ghost" value="cancel" type="submit" formnovalidate>Đóng</button> <button class="btn primary" type="submit">Gửi thông tin</button></div>
+  </form>
+</dialog>
+
+<script src="app.js?v=1" type="module"></script>
+</body>
+</html>

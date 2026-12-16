@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị chatbot</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<!-- CÀI ĐẶT LẦN ĐẦU -->
+<div id="setup" class="wizard" hidden>
+  <div class="card">
+    <h1>Cài đặt chatbot lần đầu</h1>
+    <p class="note">Chatbot hỏi đáp theo tài liệu của Nhà trường – AIEDU365. Điền 3 phần dưới đây, sau đó tải tài liệu lên ở trang quản trị.</p>
+    <form id="setupForm">
+      <h2>1. Tài khoản quản trị</h2>
+      <div class="form2">
+        <label>Tên đăng nhập *<input name="username" required pattern="[a-zA-Z0-9._\-]{3,40}" autocomplete="username" placeholder="vd. admin"></label>
+        <label>Họ tên<input name="name" maxlength="100"></label>
+        <label>Mật khẩu * <small>(≥ 8 ký tự, có chữ và số)</small><input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Nhập lại mật khẩu *<input name="password2" type="password" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <h2>2. Thông tin Nhà trường</h2>
+      <div class="form2">
+        <label class="full">Tên trường *<input name="orgName" required maxlength="200" placeholder="vd. Trường Đại học …"></label>
+        <label>Tên viết tắt<input name="shortName" maxlength="40" placeholder="vd. ĐH ABC"></label>
+        <label>Màu chủ đạo<input name="color" type="color" value="#1F3864"></label>
+        <label>Điện thoại hỗ trợ<input name="hotline" maxlength="40"></label>
+        <label>Email hỗ trợ<input name="email" type="email" maxlength="120"></label>
+        <label class="full">Website<input name="website" type="url" placeholder="https://"></label>
+      </div>
+      <h2>3. Nguồn AI</h2>
+      <div id="setupAi"></div>
+      <p class="err" id="setupErr"></p>
+      <button class="btn primary" type="submit">Hoàn tất cài đặt</button>
+    </form>
+  </div>
+</div>
+
+<!-- ĐĂNG NHẬP -->
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm">
+    <div class="logo-badge"></div>
+    <h1>Quản trị chatbot</h1>
+    <p id="loginOrg"></p>
+    <div class="stack" style="text-align:left">
+      <label>Tên đăng nhập<input name="username" required autocomplete="username"></label>
+      <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label>
+    </div>
+    <button class="btn primary" type="submit">Đăng nhập</button>
+    <p class="err" id="loginErr"></p>
+    <p class="note">Quên mật khẩu: dùng công cụ "Đặt lại mật khẩu quản trị" trong menu Start của máy chủ.</p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="brand"><b id="sideOrg">Chatbot</b><small>Quản trị chatbot</small></div>
+    <nav id="nav">
+      <a href="#overview" data-tab="overview">📊 Tổng quan</a>
+      <a href="#questions" data-tab="questions">💬 Hội thoại</a>
+      <a href="#documents" data-tab="documents">📄 Tài liệu</a>
+      <a href="#leads" data-tab="leads">✉ Cần hỗ trợ <span class="badge" id="leadBadge" hidden></span></a>
+      <a href="#content" data-tab="content">🖊 Nội dung trang</a>
+      <a href="#ai" data-tab="ai">🤖 Nguồn AI</a>
+      <a href="#limits" data-tab="limits">⚙ Giới hạn &amp; chi phí</a>
+      <a href="#users" data-tab="users">👤 Tài khoản</a>
+      <a href="#system" data-tab="system">💾 Sao lưu &amp; hệ thống</a>
+    </nav>
+    <div class="me" id="me"></div>
+  </aside>
+
+  <main class="main">
+    <section data-view="overview">
+      <header class="vh"><h1>Tổng quan</h1><div><a class="btn ghost" href="../" target="_blank">Mở trang chat ↗</a> <button class="btn ghost" data-refresh>Làm mới</button></div></header>
+      <div id="ovAlert"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="grid2">
+        <div class="card"><h2>Số câu hỏi theo ngày (30 ngày)</h2><div id="chartQ" class="chart"></div></div>
+        <div class="card"><h2>Chi phí AI ước tính theo ngày (đồng)</h2><div id="chartC" class="chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Tài liệu được dùng nhiều nhất</h2><div id="topDocs"></div></div>
+        <div class="card"><h2>Giờ cao điểm</h2><div id="chartHours" class="chart small"></div></div>
+      </div>
+    </section>
+
+    <section data-view="questions" hidden>
+      <header class="vh"><h1>Hội thoại</h1>
+        <div class="tools">
+          <select id="qFilter"><option value="all">Tất cả</option><option value="unanswered">Chưa trả lời được</option><option value="down">Bị chấm 👎</option><option value="up">Được chấm 👍</option><option value="pinned">Đã ghim</option><option value="hidden">Đã ẩn</option><option value="saving">Bị chặn (tiết kiệm)</option></select>
+          <input id="qSearch" type="search" placeholder="Tìm trong câu hỏi, câu trả lời…">
+          <button class="btn ghost" id="qExport">Xuất CSV</button>
+        </div>
+      </header>
+      <p class="note">Bấm vào dòng để xem câu trả lời. <b>Ghim</b>: luôn hiện ở "Câu hỏi gần đây". <b>Ẩn</b>: không hiện công khai. Câu "chưa trả lời được" gợi ý tài liệu nào cần bổ sung.</p>
+      <div class="card flush"><table class="tbl" id="qTable"><thead><tr><th>Thời gian</th><th>Câu hỏi</th><th class="num">Token</th><th class="num">Chi phí</th><th>Đánh giá</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="more"><button class="btn ghost" id="qMore">Tải thêm</button></div>
+    </section>
+
+    <section data-view="documents" hidden>
+      <header class="vh"><h1>Tài liệu</h1><div class="row-actions"><span class="note" id="docLimit"></span><button class="btn ghost" id="reindex">Lập lại chỉ mục</button></div></header>
+      <div class="card">
+        <h2>Thêm tài liệu</h2>
+        <p class="note">Nhận .docx, .pdf (có lớp chữ, không phải ảnh scan), .txt, .md. Chọn được nhiều file một lần. Nên đặt tên rõ ràng (vd. "Quy chế đào tạo trình độ đại học 2026") vì chatbot ghi nguồn theo tên này.</p>
+        <form id="upForm" class="upform">
+          <label>File tài liệu *<input type="file" name="files" accept=".docx,.pdf,.txt,.md" multiple required></label>
+          <label>Nhóm<input name="category" list="cats" placeholder="vd. Tuyển sinh, Quy chế, Học phí"><datalist id="cats"></datalist></label>
+          <label class="check" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="public" checked> Cho người hỏi tải file gốc</label>
+          <div class="upbtn"><button class="btn primary" type="submit">Tải lên</button></div>
+        </form>
+        <div id="upMsg" class="msgbox" hidden></div>
+      </div>
+      <div class="card flush"><table class="tbl" id="dTable"><thead><tr><th>Tên tài liệu</th><th>Nhóm</th><th>Loại</th><th class="num">Đoạn</th><th>Trạng thái</th><th>Công khai</th><th>Dùng</th><th></th></tr></thead><tbody></tbody></table></div>
+      <dialog id="docView"><div class="reg" style="max-width:860px"><h2 id="docViewTitle"></h2><div class="pre" id="docViewText"></div><div class="reg-actions"><button class="btn primary" onclick="this.closest('dialog').close()">Đóng</button></div></div></dialog>
+    </section>
+
+    <section data-view="leads" hidden>
+      <header class="vh"><h1>Người cần hỗ trợ</h1><div class="tools"><select id="lFilter"><option value="">Tất cả</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="done">Đã xong</option><option value="closed">Đóng</option></select><button class="btn ghost" id="lExport">Xuất Excel (CSV)</button></div></header>
+      <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Đơn vị</th><th>Liên hệ</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section data-view="content" hidden>
+      <header class="vh"><h1>Nội dung trang chat</h1><button class="btn primary" id="contentSave">Lưu</button></header>
+      <p class="note">Thông tin Nhà trường, lời chào, câu hỏi gợi ý, câu hỏi thường gặp, thông báo, người liên hệ. Lưu xong, tải lại trang chat để xem.</p>
+      <div id="contentEditor" class="jsonform"></div>
+      <div id="contentMsg" class="msgbox" hidden></div>
+    </section>
+
+    <section data-view="ai" hidden>
+      <header class="vh"><h1>Nguồn AI</h1><div class="row-actions"><button class="btn ghost" id="aiTest">Thử kết nối</button><button class="btn primary" id="aiSave">Lưu</button></div></header>
+      <div class="card"><div id="aiForm"></div><div id="aiMsg" class="msgbox" hidden></div></div>
+    </section>
+
+    <section data-view="limits" hidden>
+      <header class="vh"><h1>Giới hạn &amp; chi phí</h1><button class="btn primary" id="limSave">Lưu</button></header>
+      <form id="limForm" class="setform"></form>
+      <div id="limMsg" class="msgbox" hidden></div>
+    </section>
+
+    <section data-view="users" hidden>
+      <header class="vh"><h1>Tài khoản quản trị</h1></header>
+      <div class="card flush"><table class="tbl" id="uTable"><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="grid2">
+        <div class="card"><h2>Thêm tài khoản</h2><form id="uForm" class="stack"><label>Tên đăng nhập<input name="username" required></label><label>Họ tên<input name="name"></label><label>Mật khẩu<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Vai trò<select name="role"><option value="admin">Quản trị</option><option value="editor">Biên tập (tài liệu, nội dung)</option><option value="viewer">Chỉ xem</option></select></label><button class="btn primary" type="submit">Thêm</button></form><p class="note" id="uLimit"></p></div>
+        <div class="card"><h2>Đổi mật khẩu của tôi</h2><form id="pwForm" class="stack"><label>Mật khẩu hiện tại<input name="current" type="password" required autocomplete="current-password"></label><label>Mật khẩu mới<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><button class="btn primary" type="submit">Đổi mật khẩu</button></form></div>
+      </div>
+      <div id="uMsg" class="msgbox" hidden></div>
+    </section>
+
+    <section data-view="system" hidden>
+      <header class="vh"><h1>Sao lưu &amp; hệ thống</h1></header>
+      <div class="grid2">
+        <div class="card"><h2>Sao lưu</h2><p class="note">Tải 1 file .zip gồm toàn bộ cài đặt, tài liệu, hội thoại. Nên sao lưu hằng tuần và trước khi cập nhật phiên bản.</p><a class="btn primary" href="../api/admin/backup">⬇ Tải bản sao lưu</a></div>
+        <div class="card"><h2>Khôi phục</h2><p class="note">Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu (bản hiện tại được giữ lại trong thư mục dữ liệu).</p><form id="restoreForm" class="row-actions"><input type="file" name="zip" accept=".zip" required><button class="btn danger" type="submit">Khôi phục</button></form></div>
+      </div>
+      <div class="card"><h2>Thông tin hệ thống</h2><div id="sysInfo"></div></div>
+      <div class="card"><h2>Gắn chatbot lên website của trường</h2><div id="embedInfo"></div></div>
+      <div id="sysMsg" class="msgbox" hidden></div>
+    </section>
+  </main>
+</div>
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="admin.js?v=1"></script>
+</body>
+</html>
