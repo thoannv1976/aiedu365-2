@@ -205,8 +205,9 @@ begin
   begin
     DataDir := ExpandConstant('{commonappdata}\AIEDU365Chatbot');
     if DirExists(DataDir) then
-      if MsgBox('Xóa luôn dữ liệu của chatbot (tài liệu đã tải lên, hội thoại, tài khoản, cài đặt) tại:' + #13#10 + DataDir + #13#10#13#10 +
-                'Chọn Không để giữ lại (cài lại sau sẽ dùng tiếp dữ liệu cũ).', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      // Gỡ im lặng (/VERYSILENT /SUPPRESSMSGBOXES): mặc định GIỮ dữ liệu
+      if SuppressibleMsgBox('Xóa luôn dữ liệu của chatbot (tài liệu đã tải lên, hội thoại, tài khoản, cài đặt) tại:' + #13#10 + DataDir + #13#10#13#10 +
+                'Chọn Không để giữ lại (cài lại sau sẽ dùng tiếp dữ liệu cũ).', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
         DelTree(DataDir, True, True, True);
   end;
 end;
