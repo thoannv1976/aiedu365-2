@@ -61,7 +61,10 @@ function md(text) {
       continue;
     }
     let m;
-    if ((m = t.match(/^#{1,4}\s+(.*)/))) {
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)) {
+      closeList();
+      html += "<hr>";
+    } else if ((m = t.match(/^#{1,4}\s+(.*)/))) {
       closeList();
       html += `<h3>${inline(m[1])}</h3>`;
     } else if ((m = t.match(/^[-*•]\s+(.*)/))) {

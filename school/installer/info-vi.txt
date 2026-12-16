@@ -1,0 +1,21 @@
+﻿CHATBOT AIEDU365 CHO TRƯỜNG – BẢN MIỄN PHÍ
+
+Chatbot hỏi đáp theo văn bản, tài liệu của chính Nhà trường (đề án tuyển sinh, quy chế, thông báo, sổ tay sinh viên…). Chương trình chạy trên máy tính hoặc máy chủ Windows của trường; tài liệu, hội thoại và cài đặt lưu ngay trên máy này.
+
+CẦN CHUẨN BỊ
+- Windows 10 / 11 hoặc Windows Server 2019 trở lên, bản 64-bit; RAM từ 4 GB; ổ đĩa trống từ 1 GB.
+- Máy nên bật liên tục nếu muốn chatbot luôn sẵn sàng.
+- Một nguồn AI (chọn ở bước cài đặt lần đầu trên trình duyệt):
+  · Khóa API Google Gemini (tạo tại aistudio.google.com, có hạn mức miễn phí), hoặc
+  · Khóa API Claude / OpenAI, hoặc
+  · Giải pháp AI riêng, AI nội bộ (Local AI) của trường: máy chủ LocalAI / Ollama / LM Studio.
+
+TRÌNH CÀI ĐẶT SẼ
+- Cài chương trình (kèm sẵn Node.js, không cần cài thêm gì).
+- Tạo tác vụ chạy nền tự khởi động cùng máy (Task Scheduler, tài khoản SYSTEM).
+- Tùy chọn: mở cổng trên tường lửa để máy khác trong mạng nội bộ dùng được.
+- Tạo lối tắt trong menu Start → Chatbot AIEDU365.
+
+Dữ liệu lưu tại C:\ProgramData\AIEDU365Chatbot. Khi gỡ cài đặt, trình gỡ sẽ hỏi có xóa dữ liệu hay không.
+
+Bản miễn phí: 1 chatbot, tối đa 50 tài liệu, 2 tài khoản quản trị. Bản Advanced có thêm nhiều chatbot cho từng phòng/khoa, kết nối Zalo/Facebook, chuyển người thật trả lời, phân quyền… Liên hệ AIEDU365: 0944 455 086 · aiedu247@gmail.com · aiedu365.com

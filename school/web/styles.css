@@ -217,3 +217,4 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .doclist a, .doclist span.d { display: block; padding: 5px 8px; border-radius: 8px; color: var(--ink-2); text-decoration: none; }
 .doclist a:hover { background: var(--navy-soft); color: var(--navy); }
 .setup-note { margin: 20px auto; max-width: 560px; background: var(--gold-soft); border: 1px solid #f3d49a; color: #7a4b00; border-radius: 12px; padding: 14px 18px; text-align: center; }
+.bubble hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }

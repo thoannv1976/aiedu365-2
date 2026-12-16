@@ -17,7 +17,7 @@ export const VERSION = "1.0.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
-const HOST = process.env.HOST || "0.0.0.0";
+const HOST = process.env.HOST || undefined; // mặc định: nghe cả IPv4 và IPv6
 
 // ---------------- tiện ích ----------------
 function send(res, code, body, headers = {}) {
@@ -382,6 +382,10 @@ if (ri > 0) {
 }
 
 loadIndex();
+server.on("error", (e) => {
+  console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang được phần mềm khác dùng. Đổi cổng khi cài đặt hoặc tắt phần mềm đó.` : e);
+  process.exit(1);
+});
 server.listen(PORT, HOST, () => {
   console.log(`Chatbot AIEDU365 v${VERSION} – dữ liệu: ${DATA_DIR}`);
   console.log(`Mở trên máy này: http://localhost:${PORT}   Quản trị: http://localhost:${PORT}/admin/`);
