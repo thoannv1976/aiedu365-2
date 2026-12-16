@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "main": "src/index.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js"
   },
   "dependencies": {
-    "@google-cloud/firestore": "^7.11.0"
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.4",
+    "firebase-admin": "^14.7.0"
   }
 }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="app" id="app">
@@ -43,6 +43,7 @@
 
     <!-- Giữa: khung chat -->
     <section class="chat" aria-label="Hỏi đáp">
+      <div class="saving-banner" id="savingBanner" hidden></div>
       <div class="messages" id="messages" aria-live="polite"></div>
       <form class="composer" id="composer">
         <textarea id="input" rows="1" maxlength="1500" placeholder="Nhập câu hỏi về các khóa tập huấn… (Enter để gửi)" aria-label="Câu hỏi"></textarea>
@@ -50,7 +51,7 @@
           <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 20l18-8L3 4v6l12 2-12 2z" fill="currentColor"/></svg>
         </button>
       </form>
-      <p class="disclaimer">Trợ lý AI trả lời dựa trên thư mời chính thức. Thông tin cần xác nhận xin liên hệ Ban tổ chức.</p>
+      <p class="disclaimer">Trợ lý AI trả lời dựa trên thư mời chính thức; câu hỏi được lưu lại để cải thiện chất lượng. Thông tin cần xác nhận xin liên hệ Ban tổ chức.</p>
     </section>
 
     <!-- Cột phải: ưu đãi, lịch khai giảng, kết quả -->
@@ -94,10 +95,30 @@
     <h2>Đăng ký tham dự</h2>
     <p>Quý Trường vui lòng điền Phiếu đăng ký (phụ lục cuối của mỗi thư mời) và gửi về <b><a id="regMail" href="#">aiedu247@gmail.com</a></b>, hoặc gọi Ban tổ chức.</p>
     <div id="regCourses" class="reg-courses"></div>
-    <div class="reg-actions"><button class="btn primary" value="close">Đóng</button></div>
+    <div class="reg-actions"><button class="btn ghost" type="button" id="regLead">✉ Để lại thông tin, Ban tổ chức gọi lại</button> <button class="btn primary" value="close">Đóng</button></div>
   </form>
 </dialog>
 
-<script src="app.js?v=2" type="module"></script>
+<!-- để lại thông tin -->
+<dialog id="leadDialog">
+  <form class="reg" id="leadForm">
+    <h2>Để lại thông tin để được tư vấn</h2>
+    <p class="muted small">Ban tổ chức sẽ liên hệ Quý Thầy/Cô. Thông tin chỉ dùng để tư vấn các khóa tập huấn.</p>
+    <div class="lead-grid">
+      <label>Họ và tên *<input name="name" required maxlength="100" autocomplete="name"></label>
+      <label>Đơn vị (trường, khoa, phòng)<input name="org" maxlength="200" autocomplete="organization"></label>
+      <label>Chức vụ<input name="role" maxlength="100"></label>
+      <label>Số điện thoại<input name="phone" maxlength="30" inputmode="tel" autocomplete="tel"></label>
+      <label>Email<input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    </div>
+    <p class="small"><b>Khóa quan tâm</b></p>
+    <div id="leadCourses" class="lead-courses"></div>
+    <label class="small">Ghi chú<textarea name="note" rows="2" maxlength="1000" placeholder="Số người dự kiến cử đi học, thời gian thuận tiện để gọi…"></textarea></label>
+    <p id="leadMsg" class="small"></p>
+    <div class="reg-actions"><button class="btn ghost" value="cancel" type="submit" formnovalidate>Đóng</button> <button class="btn primary" type="submit">Gửi thông tin</button></div>
+  </form>
+</dialog>
+
+<script src="app.js?v=3" type="module"></script>
 </body>
 </html>

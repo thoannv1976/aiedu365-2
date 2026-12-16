@@ -7,7 +7,23 @@ Chatbot trả lời câu hỏi về các khóa tập huấn trên aiedu365.com, 
 - Mô hình: Gemini (`gemini-3-flash-preview`) qua Vertex AI, project GCP `aiedu365ferris`
 - Lưu câu hỏi: Firestore, collection `questions` (đặt `hidden: true` cho câu nào không muốn hiện ở mục "Câu hỏi gần đây")
 
+## Trang quản trị
+
+https://aiedu365chat.web.app/admin/ – đăng nhập Google; chỉ email trong danh sách admin (Cài đặt) hoặc biến môi trường `ADMIN_EMAILS` của Cloud Run.
+
+- Tổng quan: câu hỏi, token, chi phí ước tính theo ngày/tháng, trần chi phí, khóa được hỏi nhiều, giờ cao điểm, trang nguồn.
+- Hội thoại: xem câu hỏi + câu trả lời, lọc câu chưa trả lời được / bị 👎, ghim, ẩn, xuất CSV.
+- Người quan tâm: danh sách để lại thông tin, trạng thái liên hệ, xuất CSV.
+- Thư mời & khóa học: tải thư mời .docx (+ .pdf) để cập nhật chatbot ngay, sửa thời gian/học phí/hạn, tắt hoặc xóa khóa.
+- Nội dung trang: câu hỏi thường gặp, ưu đãi, kết quả… (lưu Firestore `config/site`).
+- Cài đặt: giới hạn câu hỏi/giờ (người hỏi, IP), trần chi phí tháng → chế độ tiết kiệm, bảng giá, admin, ghi chú riêng cho chatbot.
+
+Dữ liệu Firestore: `kb_courses`, `kb_chunks` (vector nhị phân Float32), `kb_meta`, `questions`, `leads`, `usage_month`, `usage_day`, `rl` (đếm giới hạn, tự xóa sau 2 giờ), `config/settings`, `config/site`. File thư mời tải lên: bucket `aiedu365ferris-letters`.
+Lần chạy đầu với Firestore trống, server tự nạp `server/data/*.json`.
+
 ## Cập nhật khi có thư mời mới
+
+Cách nhanh: tải lên ở trang quản trị. Cách dựng lại toàn bộ từ máy:
 
 1. Sửa đường dẫn trong `scripts/sources.json` (thêm khóa mới hoặc thay bằng bản FINAL).
 2. Chép bản PDF vào `web/letters/<Mã khóa>.pdf` (chỉ khóa sắp khai giảng).

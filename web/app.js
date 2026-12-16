@@ -23,8 +23,18 @@ const state = {
   sessionId: sessionStorage.getItem("aiedu_sid") || Math.random().toString(36).slice(2, 12),
   busy: false,
   ctrl: null,
+  status: { saving: false, leadForm: true },
+  uid: localStorage.getItem("aiedu_uid") || (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36)),
 };
 sessionStorage.setItem("aiedu_sid", state.sessionId);
+localStorage.setItem("aiedu_uid", state.uid);
+
+/** Link PDF thư mời của một khóa (đã tải lên qua admin → API, hoặc file tĩnh). */
+function letterUrl(c) {
+  if (!c) return null;
+  if (String(c.letter || "").startsWith("api:")) return `${API}/letter/${c.code}.pdf`;
+  return c.status === "upcoming" ? `letters/${c.code}.pdf` : null;
+}
 const saveHist = () => sessionStorage.setItem("aiedu_hist", JSON.stringify(state.history.slice(-30)));
 
 // ---------------- markdown tối giản, an toàn ----------------
@@ -137,17 +147,52 @@ function botMsg() {
 function letterChips(text) {
   const codes = [...new Set((text.match(/\b(?:K|Khóa |khóa )(\d{2})\b/g) || []).map((m) => "K" + m.slice(-2)))];
   return state.courses
-    .filter((c) => codes.includes(c.code) && c.status === "upcoming")
-    .map((c) => el("a", { class: "chip doc", href: `letters/${c.code}.pdf`, target: "_blank", rel: "noopener" }, `📄 Tải thư mời ${c.code}`));
+    .filter((c) => codes.includes(c.code) && letterUrl(c))
+    .map((c) => el("a", { class: "chip doc", href: letterUrl(c), target: "_blank", rel: "noopener" }, `📄 Tải thư mời ${c.code}`));
 }
 
-function renderBot(bubble, raw, done) {
+function renderBot(bubble, raw, done, qid) {
   const { text, sugg } = splitAnswer(raw);
   bubble.innerHTML = md(text) || '<span class="typing"><i></i><i></i><i></i></span>';
   if (done) {
     const chips = [...letterChips(text), ...sugg.map((q) => el("button", { class: "chip", type: "button", onclick: () => ask(q) }, q))];
     if (chips.length) bubble.append(el("div", { class: "chips" }, ...chips));
+    if (qid) bubble.append(actionsBar(qid, text));
   }
+}
+
+// 👍 / 👎 + để lại thông tin
+function actionsBar(qid, text) {
+  const bar = el("div", { class: "msg-actions" });
+  const vote = async (v, btn) => {
+    bar.querySelectorAll(".vote").forEach((b) => b.classList.remove("on"));
+    btn.classList.add("on");
+    const send = (comment = "") =>
+      fetch(`${API}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ qid, v, comment, uid: state.uid }) }).catch(() => {});
+    send();
+    bar.querySelector(".thanks")?.remove();
+    bar.parentElement.querySelector(".fb-form")?.remove();
+    bar.append(el("span", { class: "thanks" }, "Cảm ơn Quý Thầy/Cô!"));
+    if (v === -1) {
+      const inp = el("input", { type: "text", maxlength: "500", placeholder: "Câu trả lời chưa tốt ở điểm nào? (không bắt buộc)" });
+      const form = el("form", { class: "fb-form" }, inp, el("button", { type: "submit", class: "chip" }, "Gửi góp ý"));
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        send(inp.value.trim());
+        form.replaceWith(el("p", { class: "muted small" }, "Đã ghi nhận góp ý."));
+      };
+      bar.after(form);
+      inp.focus();
+    }
+  };
+  const up = el("button", { class: "vote", type: "button", title: "Câu trả lời hữu ích", "aria-label": "Hữu ích" }, "👍");
+  const down = el("button", { class: "vote", type: "button", title: "Câu trả lời chưa tốt", "aria-label": "Chưa tốt" }, "👎");
+  up.onclick = () => vote(1, up);
+  down.onclick = () => vote(-1, down);
+  bar.append(up, down);
+  if (state.status.leadForm)
+    bar.append(el("button", { class: "lead-btn", type: "button", onclick: () => openLead(qid, text) }, "✉ Để lại thông tin để được tư vấn"));
+  return bar;
 }
 
 function setBusy(b) {
@@ -178,7 +223,7 @@ async function ask(q) {
     const r = await fetch(`${API}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: state.history.slice(-10), sessionId: state.sessionId, page: document.referrer || "" }),
+      body: JSON.stringify({ messages: state.history.slice(-10), sessionId: state.sessionId, uid: state.uid, page: document.referrer || location.href }),
       signal: state.ctrl.signal,
     });
     if (!r.ok || !r.body) {
@@ -189,6 +234,8 @@ async function ask(q) {
     const dec = new TextDecoder();
     let buf = "";
     let ev = "message";
+    let qid = null;
+    let saving = null;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -204,12 +251,23 @@ async function ask(q) {
             raw += d.t;
             renderBot(bubble, raw, false);
             if (box.scrollHeight - box.scrollTop - box.clientHeight < 160) scrollDown();
-          } else if (ev === "error") throw new Error(d.error);
+          } else if (ev === "done") qid = d.qid;
+          else if (ev === "saving") saving = d.message;
+          else if (ev === "error") throw new Error(d.error);
         }
       }
     }
+    if (saving) {
+      setSaving(true, saving);
+      bubble.innerHTML = `<p>${esc(saving)}</p>`;
+      const faq = state.site.faq.flatMap((g) => g.items).slice(0, 4);
+      bubble.append(el("div", { class: "chips" }, ...faq.map((x) => el("button", { class: "chip", type: "button", onclick: () => switchTab("left") }, x))));
+      state.history.pop();
+      saveHist();
+      return;
+    }
     if (!raw.trim()) throw new Error("Chưa nhận được câu trả lời, Quý Thầy/Cô vui lòng hỏi lại.");
-    renderBot(bubble, raw, true);
+    renderBot(bubble, raw, true, qid);
     state.history.push({ role: "assistant", content: splitAnswer(raw).text });
     saveHist();
     setTimeout(loadRecent, 1500);
@@ -334,7 +392,7 @@ function renderSchedule() {
           el("b", {}, c.code + " · "),
           el("span", {}, c.short),
           el("div", {}, el("small", {}, `${c.fee}${c.deadline ? " · hạn ĐK " + c.deadline : ""}`)),
-          el("a", { class: "dl", href: `letters/${c.code}.pdf`, target: "_blank", rel: "noopener" }, "📄 Thư mời PDF")
+          letterUrl(c) ? el("a", { class: "dl", href: letterUrl(c), target: "_blank", rel: "noopener" }, "📄 Thư mời PDF") : null
         )
       )
     );
@@ -365,17 +423,70 @@ function setupRegister() {
   const list = state.courses.filter((c) => c.status === "upcoming" && c.end >= today).sort((a, b) => a.start.localeCompare(b.start));
   $("#regCourses").append(
     ...list.map((c) =>
-      el("a", { href: `letters/${c.code}.pdf`, target: "_blank", rel: "noopener" }, el("span", {}, `📄 ${c.code} – ${c.short}`), el("small", {}, c.time))
+      el("a", { href: letterUrl(c) || "#", target: "_blank", rel: "noopener" }, el("span", {}, `📄 ${c.code} – ${c.short}`), el("small", {}, c.time))
     )
   );
   $("#btnRegister").addEventListener("click", () => (dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "")));
+  $("#regLead").addEventListener("click", () => {
+    dlg.close();
+    openLead(null, "");
+  });
+}
+
+// ---------------- để lại thông tin (lead) ----------------
+function openLead(qid, answerText) {
+  const dlg = $("#leadDialog");
+  const form = $("#leadForm");
+  form.reset();
+  $("#leadMsg").textContent = "";
+  form.dataset.qid = qid || "";
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  const mentioned = new Set((answerText.match(/\bK\d{2}\b/g) || []).concat((answerText.match(/Khóa (\d{2})/g) || []).map((m) => "K" + m.slice(-2))));
+  const box = $("#leadCourses");
+  box.innerHTML = "";
+  for (const c of state.courses.filter((c) => c.status === "upcoming" && (!c.end || c.end >= today)))
+    box.append(el("label", {}, el("input", Object.assign({ type: "checkbox", value: c.code }, mentioned.has(c.code) ? { checked: "" } : {})), ` ${c.code} – ${c.short}`));
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+}
+
+$("#leadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (e.submitter?.value === "cancel") return $("#leadDialog").close();
+  const data = Object.fromEntries(new FormData(f));
+  data.courses = [...f.querySelectorAll("#leadCourses input:checked")].map((i) => i.value);
+  data.qid = f.dataset.qid;
+  data.uid = state.uid;
+  data.page = document.referrer || location.href;
+  const msg = $("#leadMsg");
+  msg.textContent = "Đang gửi…";
+  try {
+    const r = await fetch(`${API}/lead`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Chưa gửi được");
+    msg.textContent = "✅ Đã gửi. Ban tổ chức sẽ liên hệ Quý Thầy/Cô sớm. Trân trọng cảm ơn!";
+    setTimeout(() => $("#leadDialog").close(), 2200);
+  } catch (err) {
+    msg.textContent = "⚠ " + err.message;
+  }
+});
+
+function setSaving(on, message) {
+  const b = $("#savingBanner");
+  b.hidden = !on;
+  if (on) b.textContent = message;
 }
 
 // ---------------- khởi động ----------------
 async function init() {
-  const [site, courses] = await Promise.all([fetch("data/site.json").then((r) => r.json()), fetch("data/courses.json").then((r) => r.json())]);
-  state.site = site;
-  state.courses = courses;
+  const getJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [siteApi, coursesApi, status] = await Promise.all([getJson(`${API}/site`), getJson(`${API}/courses`), getJson(`${API}/status`)]);
+  state.site = siteApi?.data || (await getJson("data/site.json"));
+  state.courses = coursesApi?.courses?.length ? coursesApi.courses : await getJson("data/courses.json");
+  if (status) {
+    state.status = status;
+    setSaving(status.saving, status.message);
+  }
   renderFaq();
   renderPromos();
   renderSchedule();

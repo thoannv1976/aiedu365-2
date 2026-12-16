@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị – Chatbot AIEDU365</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+<!-- màn hình đăng nhập -->
+<div id="login" class="login" hidden>
+  <div class="login-card">
+    <svg viewBox="0 0 32 32" width="48" height="48"><rect width="32" height="32" rx="8" fill="#1F3864"/><path d="M8 22l5.5-12h5L24 22h-4l-1.1-2.6h-5.8L12 22H8zm6.2-5.6h3.6L16 12l-1.8 4.4z" fill="#fff"/><circle cx="25" cy="8" r="3" fill="#F5A524"/></svg>
+    <h1>Quản trị Chatbot AIEDU365</h1>
+    <p>Đăng nhập bằng tài khoản Google có quyền quản trị.</p>
+    <button class="btn primary" id="btnLogin" type="button">Đăng nhập bằng Google</button>
+    <p class="err" id="loginErr"></p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="brand"><b>AIEDU365</b><small>Quản trị chatbot</small></div>
+    <nav id="nav">
+      <a href="#overview" data-tab="overview">📊 Tổng quan</a>
+      <a href="#questions" data-tab="questions">💬 Hội thoại</a>
+      <a href="#leads" data-tab="leads">✉ Người quan tâm <span class="badge" id="leadBadge" hidden></span></a>
+      <a href="#courses" data-tab="courses">📄 Thư mời &amp; khóa học</a>
+      <a href="#content" data-tab="content">🖊 Nội dung trang</a>
+      <a href="#settings" data-tab="settings">⚙ Cài đặt &amp; giới hạn</a>
+    </nav>
+    <div class="me" id="me"></div>
+  </aside>
+
+  <main class="main">
+    <!-- TỔNG QUAN -->
+    <section data-view="overview">
+      <header class="vh"><h1>Tổng quan</h1><div><a class="btn ghost" href="../" target="_blank">Mở trang chat ↗</a> <button class="btn ghost" data-refresh>Làm mới</button></div></header>
+      <div id="savingAlert"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="grid2">
+        <div class="card"><h2>Số câu hỏi theo ngày (30 ngày)</h2><div id="chartQ" class="chart"></div></div>
+        <div class="card"><h2>Chi phí AI ước tính theo ngày (đồng)</h2><div id="chartC" class="chart"></div></div>
+      </div>
+      <div class="grid3">
+        <div class="card"><h2>Khóa được hỏi nhiều nhất</h2><div id="chartCourses"></div></div>
+        <div class="card"><h2>Giờ cao điểm</h2><div id="chartHours" class="chart small"></div></div>
+        <div class="card"><h2>Người hỏi đến từ trang</h2><div id="pages"></div></div>
+      </div>
+      <p class="note">Số liệu khóa, giờ, trang nguồn, đánh giá tính trên 1.000 câu hỏi gần nhất. Chi phí là ước tính theo bảng giá trong Cài đặt; số tiền thực tế xem trong Google Cloud Billing.</p>
+    </section>
+
+    <!-- HỘI THOẠI -->
+    <section data-view="questions" hidden>
+      <header class="vh"><h1>Hội thoại</h1>
+        <div class="tools">
+          <select id="qFilter">
+            <option value="all">Tất cả</option>
+            <option value="unanswered">Chưa trả lời được</option>
+            <option value="down">Bị chấm 👎</option>
+            <option value="up">Được chấm 👍</option>
+            <option value="pinned">Đã ghim</option>
+            <option value="hidden">Đã ẩn</option>
+          </select>
+          <input id="qSearch" type="search" placeholder="Tìm trong câu hỏi, câu trả lời…">
+          <button class="btn ghost" id="qExport">Xuất CSV</button>
+        </div>
+      </header>
+      <p class="note">Bấm vào một dòng để xem câu trả lời. <b>Ghim</b>: luôn hiện ở mục "Câu hỏi gần đây" trên trang chat. <b>Ẩn</b>: không hiện công khai.</p>
+      <div class="card flush"><table class="tbl" id="qTable"><thead><tr><th>Thời gian</th><th>Câu hỏi</th><th>Khóa</th><th class="num">Token</th><th class="num">Chi phí</th><th>Đánh giá</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="more"><button class="btn ghost" id="qMore">Tải thêm</button></div>
+    </section>
+
+    <!-- LEADS -->
+    <section data-view="leads" hidden>
+      <header class="vh"><h1>Người quan tâm</h1><div class="tools"><select id="lFilter"><option value="">Tất cả</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="registered">Đã đăng ký</option><option value="closed">Đóng</option></select><button class="btn ghost" id="lExport">Xuất Excel (CSV)</button></div></header>
+      <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Đơn vị · chức vụ</th><th>Liên hệ</th><th>Khóa quan tâm</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- THƯ MỜI -->
+    <section data-view="courses" hidden>
+      <header class="vh"><h1>Thư mời &amp; khóa học</h1></header>
+      <div class="card">
+        <h2>Tải thư mời mới hoặc bản cập nhật</h2>
+        <p class="note">Tải file <b>.docx</b> (bắt buộc, để chatbot đọc nội dung) và file <b>.pdf</b> (không bắt buộc, để người hỏi tải về). Nếu khóa đã có, nội dung cũ được thay hoàn toàn. Mất khoảng 20 – 60 giây.</p>
+        <form id="upForm" class="upform">
+          <label>File thư mời .docx *<input type="file" name="docx" accept=".docx" required></label>
+          <label>File PDF<input type="file" name="pdf" accept=".pdf"></label>
+          <label>Mã khóa<input name="code" placeholder="Tự nhận từ thư mời, vd. K60" pattern="[Kk]\d{2,3}"></label>
+          <label>Tên ngắn<input name="short" placeholder="Tự lấy từ tiêu đề"></label>
+          <label>Trạng thái<select name="status"><option value="upcoming">Sắp khai giảng</option><option value="past">Đã diễn ra</option></select></label>
+          <div class="upbtn"><button class="btn primary" type="submit">Tải lên &amp; cập nhật</button></div>
+        </form>
+        <div id="upMsg" class="msgbox" hidden></div>
+      </div>
+      <div class="card flush"><table class="tbl" id="cTable"><thead><tr><th>Mã</th><th>Tên ngắn</th><th>Thời gian</th><th>Học phí</th><th>Hạn ĐK</th><th>Trạng thái</th><th class="num">Đoạn</th><th>Nguồn</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Sửa trực tiếp ô Tên ngắn, Thời gian, Học phí, Hạn ĐK rồi bấm <b>Lưu</b>. <b>Tắt</b>: chatbot không dùng khóa này nữa (không xóa dữ liệu).</p>
+    </section>
+
+    <!-- NỘI DUNG -->
+    <section data-view="content" hidden>
+      <header class="vh"><h1>Nội dung trang chat</h1><div><button class="btn ghost" id="siteReset">Khôi phục bản gốc</button> <button class="btn primary" id="siteSave">Lưu nội dung</button></div></header>
+      <p class="note">Câu hỏi thường gặp, câu hỏi gợi ý, ưu đãi, kết quả sau tập huấn, danh sách trường, liên hệ. Lưu xong, trang chat cập nhật trong khoảng 1 phút.</p>
+      <div id="siteEditor" class="jsonform"></div>
+      <div id="siteMsg" class="msgbox" hidden></div>
+    </section>
+
+    <!-- CÀI ĐẶT -->
+    <section data-view="settings" hidden>
+      <header class="vh"><h1>Cài đặt &amp; giới hạn</h1><button class="btn primary" id="setSave">Lưu cài đặt</button></header>
+      <form id="setForm" class="setform">
+        <div class="card">
+          <h2>Giới hạn sử dụng</h2>
+          <label>Số câu hỏi tối đa mỗi giờ / người hỏi<input type="number" name="perHourLimit" min="1" max="1000"></label>
+          <label>Số câu hỏi tối đa mỗi giờ / địa chỉ IP <small>(một trường dùng chung mạng có thể nhiều người)</small><input type="number" name="perIpHourLimit" min="1" max="5000"></label>
+          <label>Trần chi phí AI mỗi tháng (đồng) <small>0 = không giới hạn</small><input type="number" name="monthlyCapVnd" min="0" step="10000"></label>
+          <label>Cảnh báo khi đạt (% trần)<input type="number" name="warnPct" min="1" max="100"></label>
+          <label class="check"><input type="checkbox" name="savingMode"> Bật chế độ tiết kiệm ngay (tạm dừng gọi AI)</label>
+          <label>Thông báo khi ở chế độ tiết kiệm<textarea name="savingMessage" rows="3"></textarea></label>
+        </div>
+        <div class="card">
+          <h2>Bảng giá để ước tính chi phí</h2>
+          <p class="note">Gemini 3 Flash trên Vertex AI (tháng 12/2026): đầu vào 0,50 USD; đầu ra 3,00 USD / 1 triệu token (token "suy nghĩ" tính như đầu ra); gemini-embedding-001 khoảng 0,15 USD / 1 triệu token. Kiểm tra lại tại trang giá Vertex AI khi Google đổi giá.</p>
+          <label>Đầu vào (USD / 1 triệu token)<input type="number" name="prices.inUsd" step="0.01" min="0"></label>
+          <label>Đầu ra + suy nghĩ (USD / 1 triệu token)<input type="number" name="prices.outUsd" step="0.01" min="0"></label>
+          <label>Nhúng vector (USD / 1 triệu token)<input type="number" name="prices.embedUsd" step="0.01" min="0"></label>
+          <label>Tỷ giá (đồng / USD)<input type="number" name="prices.usdVnd" step="100" min="1"></label>
+        </div>
+        <div class="card">
+          <h2>Quản trị viên</h2>
+          <label>Email Google được vào trang quản trị (mỗi dòng 1 email)<textarea name="admins" rows="4"></textarea></label>
+          <label class="check"><input type="checkbox" name="leadForm"> Hiện nút "Để lại thông tin để được tư vấn" trên trang chat</label>
+        </div>
+        <div class="card">
+          <h2>Ghi chú riêng cho chatbot</h2>
+          <p class="note">Chatbot đọc ghi chú này trước khi trả lời, vd. "Nhấn mạnh ưu đãi đăng ký trước 31/12/2026", "Khóa 57 đã đủ chỗ, gợi ý Khóa 58". Chatbot vẫn chỉ trả lời theo thư mời.</p>
+          <textarea name="extraInstructions" rows="6" maxlength="3000"></textarea>
+        </div>
+      </form>
+      <div id="setMsg" class="msgbox" hidden></div>
+    </section>
+  </main>
+</div>
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="admin.js?v=2"></script>
+</body>
+</html>

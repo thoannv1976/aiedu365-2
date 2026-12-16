@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 const base = process.argv[2] || "http://localhost:8787";
 const qs = JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8"));
 async function ask(q) {
-  const r = await fetch(base + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: q }] }) });
+  const r = await fetch(base + "/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: "eval" + Math.random().toString(36).slice(2, 10), messages: [{ role: "user", content: q }] }) });
+  if (r.status === 429) return "[ERROR] 429 vượt giới hạn câu hỏi/giờ (giới hạn theo IP: chạy lại sau 1 giờ hoặc nâng giới hạn trong admin)";
   const t = await r.text();
   let out = "", ev = "";
   for (const line of t.split("\n")) {
