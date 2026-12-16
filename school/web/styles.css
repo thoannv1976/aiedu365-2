@@ -218,3 +218,7 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .doclist a:hover { background: var(--navy-soft); color: var(--navy); }
 .setup-note { margin: 20px auto; max-width: 560px; background: var(--gold-soft); border: 1px solid #f3d49a; color: #7a4b00; border-radius: 12px; padding: 14px 18px; text-align: center; }
 .bubble hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+
+/* chọn chatbot (bản Advanced: nhiều chatbot) */
+#botSwitch { height: 38px; max-width: 240px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
+@media (max-width: 640px) { #botSwitch { max-width: 140px; font-size: 13px; } }

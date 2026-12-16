@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Quản trị chatbot</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
 <!-- CÀI ĐẶT LẦN ĐẦU -->
@@ -62,6 +62,7 @@
       <a href="#overview" data-tab="overview">📊 Tổng quan</a>
       <a href="#questions" data-tab="questions">💬 Hội thoại</a>
       <a href="#documents" data-tab="documents">📄 Tài liệu</a>
+      <a href="#bots" data-tab="bots">🧩 Các chatbot</a>
       <a href="#leads" data-tab="leads">✉ Cần hỗ trợ <span class="badge" id="leadBadge" hidden></span></a>
       <a href="#content" data-tab="content">🖊 Nội dung trang</a>
       <a href="#ai" data-tab="ai">🤖 Nguồn AI</a>
@@ -90,6 +91,7 @@
     <section data-view="questions" hidden>
       <header class="vh"><h1>Hội thoại</h1>
         <div class="tools">
+          <select id="qBot" hidden></select>
           <select id="qFilter"><option value="all">Tất cả</option><option value="unanswered">Chưa trả lời được</option><option value="down">Bị chấm 👎</option><option value="up">Được chấm 👍</option><option value="pinned">Đã ghim</option><option value="hidden">Đã ẩn</option><option value="saving">Bị chặn (tiết kiệm)</option></select>
           <input id="qSearch" type="search" placeholder="Tìm trong câu hỏi, câu trả lời…">
           <button class="btn ghost" id="qExport">Xuất CSV</button>
@@ -109,17 +111,34 @@
           <label>File tài liệu *<input type="file" name="files" accept=".docx,.pdf,.txt,.md" multiple required></label>
           <label>Nhóm<input name="category" list="cats" placeholder="vd. Tuyển sinh, Quy chế, Học phí"><datalist id="cats"></datalist></label>
           <label class="check" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="public" checked> Cho người hỏi tải file gốc</label>
+          <div id="upBots" class="upbots" hidden></div>
           <div class="upbtn"><button class="btn primary" type="submit">Tải lên</button></div>
         </form>
         <div id="upMsg" class="msgbox" hidden></div>
       </div>
-      <div class="card flush"><table class="tbl" id="dTable"><thead><tr><th>Tên tài liệu</th><th>Nhóm</th><th>Loại</th><th class="num">Đoạn</th><th>Trạng thái</th><th>Công khai</th><th>Dùng</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="card flush"><table class="tbl" id="dTable"><thead><tr><th>Tên tài liệu</th><th>Nhóm</th><th>Loại</th><th class="num">Đoạn</th><th>Trạng thái</th><th class="botcol">Chatbot</th><th>Công khai</th><th>Dùng</th><th></th></tr></thead><tbody></tbody></table></div>
       <dialog id="docView"><div class="reg" style="max-width:860px"><h2 id="docViewTitle"></h2><div class="pre" id="docViewText"></div><div class="reg-actions"><button class="btn primary" onclick="this.closest('dialog').close()">Đóng</button></div></div></dialog>
+    </section>
+
+    <section data-view="bots" hidden>
+      <header class="vh"><h1>Các chatbot</h1><span class="note" id="botLimit"></span></header>
+      <div id="botLocked"></div>
+      <p class="note">Mỗi phòng/khoa có thể có một chatbot riêng (Tuyển sinh, Đào tạo, Công tác sinh viên, Thư viện…): lời chào, phạm vi trả lời, câu hỏi gợi ý và kho tài liệu riêng, link và nút chat riêng. Tài liệu "Mọi chatbot" dùng chung cho tất cả; gán tài liệu cho từng chatbot ở trang Tài liệu.</p>
+      <div class="card flush"><table class="tbl" id="bTable"><thead><tr><th>Chatbot</th><th>Mã</th><th class="num">Tài liệu</th><th class="num">Câu hỏi 30 ngày</th><th>Bật</th><th>Link</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="card" id="botNew"><h2>Thêm chatbot</h2>
+        <form id="bForm" class="upform"><label>Tên chatbot *<input name="name" required maxlength="100" placeholder="vd. Trợ lý Tuyển sinh"></label><label>Mã (dùng trong link) *<input name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,29}" placeholder="vd. tuyensinh"></label><div class="upbtn"><button class="btn primary" type="submit">Thêm</button></div></form>
+        <div id="bMsg" class="msgbox" hidden></div>
+      </div>
+      <div class="card" id="botEdit" hidden><header class="vh"><h2 id="botEditTitle"></h2><div class="row-actions"><button class="btn ghost" id="botEditClose" type="button">Đóng</button><button class="btn primary" id="botEditSave" type="button">Lưu</button></div></header>
+        <p class="note">Ô để trống sẽ lấy theo chatbot chính (trang Nội dung trang). Câu hỏi gợi ý và câu hỏi thường gặp là riêng của chatbot này.</p>
+        <div id="botEditor" class="jsonform"></div><div id="botEditMsg" class="msgbox" hidden></div>
+        <h3>Gắn lên website</h3><div id="botEmbed"></div>
+      </div>
     </section>
 
     <section data-view="leads" hidden>
       <header class="vh"><h1>Người cần hỗ trợ</h1><div class="tools"><select id="lFilter"><option value="">Tất cả</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="done">Đã xong</option><option value="closed">Đóng</option></select><button class="btn ghost" id="lExport">Xuất Excel (CSV)</button></div></header>
-      <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Đơn vị</th><th>Liên hệ</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+      <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th class="botcol">Chatbot</th><th>Họ tên</th><th>Đơn vị</th><th>Liên hệ</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section data-view="content" hidden>
@@ -156,6 +175,10 @@
         <div class="card"><h2>Sao lưu</h2><p class="note">Tải 1 file .zip gồm toàn bộ cài đặt, tài liệu, hội thoại. Nên sao lưu hằng tuần và trước khi cập nhật phiên bản.</p><a class="btn primary" href="../api/admin/backup">⬇ Tải bản sao lưu</a></div>
         <div class="card"><h2>Khôi phục</h2><p class="note">Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu (bản hiện tại được giữ lại trong thư mục dữ liệu).</p><form id="restoreForm" class="row-actions"><input type="file" name="zip" accept=".zip" required><button class="btn danger" type="submit">Khôi phục</button></form></div>
       </div>
+      <div class="card" id="licCard"><h2>Bản quyền</h2><div id="licInfo"></div>
+        <form id="licForm" class="stack"><label>Mã bản quyền Advanced (AIEDU365 cấp cho Nhà trường)<textarea name="key" rows="3" placeholder="AIEDU365-ADV1.…" spellcheck="false"></textarea></label><div class="row-actions"><button class="btn primary" type="submit">Kích hoạt</button><button class="btn ghost" type="button" id="licRemove" hidden>Gỡ mã bản quyền</button></div></form>
+        <div id="licMsg" class="msgbox" hidden></div>
+      </div>
       <div class="card"><h2>Thông tin hệ thống</h2><div id="sysInfo"></div></div>
       <div class="card"><h2>Gắn chatbot lên website của trường</h2><div id="embedInfo"></div></div>
       <div id="sysMsg" class="msgbox" hidden></div>
@@ -163,6 +186,6 @@
   </main>
 </div>
 <div id="tip" class="tip" hidden></div>
-<script type="module" src="admin.js?v=1"></script>
+<script type="module" src="admin.js?v=3"></script>
 </body>
 </html>

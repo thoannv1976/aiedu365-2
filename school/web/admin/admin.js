@@ -63,6 +63,46 @@ function bindTip(node, text) {
   node.addEventListener("mouseleave", () => (tip.hidden = true));
 }
 
+// ---------------- nhiều chatbot (bản Advanced) ----------------
+const hasF = (f) => (ME?.edition?.features || []).includes(f);
+const multi = () => hasF("multibot") || (ME?.bots || []).length > 1;
+const botName = (slug) => (ME?.bots || []).find((b) => b.slug === slug)?.name || slug;
+const parseBots = (s) => String(s || "").split(",").filter(Boolean);
+/** Ô chọn chatbot dùng tài liệu: không chọn = mọi chatbot. */
+function botPicker(selected, onChange) {
+  let cur = [...selected];
+  const sum = el("summary");
+  const label = () => (sum.textContent = cur.length ? cur.map(botName).join(", ") : "Mọi chatbot");
+  const menu = el("div", { class: "menu" });
+  const all = el("input", { type: "checkbox", checked: !cur.length });
+  const boxes = (ME.bots || []).map((b) => {
+    const c = el("input", { type: "checkbox", value: b.slug, checked: cur.includes(b.slug) });
+    c.onchange = () => {
+      cur = boxes.filter((x) => x.checked).map((x) => x.value);
+      all.checked = !cur.length;
+      label();
+      onChange(cur);
+    };
+    menu.append(el("label", {}, c, b.name + (b.enabled ? "" : " (đang tắt)")));
+    return c;
+  });
+  all.onchange = () => {
+    if (!all.checked) return (all.checked = !cur.length);
+    boxes.forEach((x) => (x.checked = false));
+    cur = [];
+    label();
+    onChange(cur);
+  };
+  menu.prepend(el("label", {}, all, el("b", {}, "Mọi chatbot (dùng chung)")));
+  label();
+  const d = el("details", { class: "botpick" }, sum, menu);
+  document.addEventListener("click", (e) => d.open && !d.contains(e.target) && (d.open = false));
+  return d;
+}
+async function refreshMe() {
+  ME = await api("/admin/me");
+}
+
 // ---------------- nguồn AI (dùng cho cài đặt lần đầu + trang Nguồn AI) ----------------
 const PROVIDERS = [
   { id: "gemini", name: "Google Gemini", hint: "Khóa API tạo tại Google AI Studio, có hạn mức miễn phí" },
@@ -269,6 +309,9 @@ loaders.overview = async () => {
   al.replaceChildren();
   if (!s.ai.ready) al.append(el("div", { class: "alert bad" }, "⚠ Chưa cấu hình nguồn AI. ", el("a", { href: "#ai" }, "Vào Nguồn AI →")));
   if (!s.totals.docs) al.append(el("div", { class: "alert warn" }, "Chưa có tài liệu nào. ", el("a", { href: "#documents" }, "Tải tài liệu lên →")));
+  const lic = ME.license;
+  if (lic && lic.expired) al.append(el("div", { class: "alert bad" }, `Mã bản quyền Advanced đã hết hạn ngày ${lic.expires.split("-").reverse().join("/")}: chatbot đã về bản Miễn phí (dữ liệu vẫn giữ nguyên). Liên hệ AIEDU365 để gia hạn. `, el("a", { href: "#system" }, "Bản quyền →")));
+  else if (lic && lic.daysLeft <= 30) al.append(el("div", { class: "alert warn" }, `Mã bản quyền Advanced còn ${lic.daysLeft} ngày (hết hạn ${lic.expires.split("-").reverse().join("/")}). Liên hệ AIEDU365 để gia hạn.`));
   if (s.saving.saving) al.append(el("div", { class: "alert bad" }, "⛔ Đang ở chế độ tiết kiệm (" + (s.saving.reason === "cap" ? "đã chạm trần chi phí tháng" : "bật thủ công") + "): chatbot không gọi AI."));
   const t = s.totals;
   const tile = (k, v, sub, extra) => el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v), sub ? el("div", { class: "s" }, sub) : null, extra);
@@ -318,7 +361,7 @@ function renderQuestions() {
       "tr",
       { class: "row" },
       el("td", { class: "time" }, dt(x.ts)),
-      el("td", {}, x.q, " ", tags),
+      el("td", {}, multi() && x.bot ? el("span", { class: "tag" }, botName(x.bot)) : null, " ", x.q, " ", tags),
       el("td", { class: "num" }, x.tokens_in ? fmt(x.tokens_in + x.tokens_out) : ""),
       el("td", { class: "num" }, x.cost ? money(x.cost) : ""),
       el("td", {}, fb),
@@ -331,27 +374,42 @@ function renderQuestions() {
 }
 loaders.questions = async (more = false) => {
   const before = more && qItems.length ? qItems.at(-1).id : "";
-  const d = await api(`/admin/questions?filter=${$("#qFilter").value}${before ? "&before=" + before : ""}`);
+  const qb = $("#qBot");
+  if (multi() && qb.options.length !== ME.bots.length + 1) {
+    const v = qb.value;
+    qb.replaceChildren(el("option", { value: "" }, "Mọi chatbot"), ...ME.bots.map((b) => el("option", { value: b.slug, selected: b.slug === v }, b.name)));
+  }
+  qb.hidden = !multi();
+  const d = await api(`/admin/questions?filter=${$("#qFilter").value}&bot=${encodeURIComponent(qb.value || "")}${before ? "&before=" + before : ""}`);
   qItems = more ? qItems.concat(d.items) : d.items;
   $("#qMore").hidden = d.items.length < 200;
   renderQuestions();
 };
 $("#qFilter").onchange = () => loaders.questions();
+$("#qBot").onchange = () => loaders.questions();
 $("#qSearch").oninput = renderQuestions;
 $("#qMore").onclick = () => loaders.questions(true);
 $("#qExport").onclick = () =>
-  csv([["Thời gian", "Câu hỏi", "Câu trả lời", "Token vào", "Token ra", "Chi phí (đ)", "Đánh giá", "Góp ý", "Chưa trả lời được"]].concat(qItems.map((x) => [dt(x.ts), x.q, x.answer, x.tokens_in, x.tokens_out, x.cost, x.feedback || "", x.feedback_comment || "", x.unanswered ? "x" : ""])), `hoi-thoai-${new Date().toISOString().slice(0, 10)}.csv`);
+  csv([["Thời gian", "Chatbot", "Câu hỏi", "Câu trả lời", "Token vào", "Token ra", "Chi phí (đ)", "Đánh giá", "Góp ý", "Chưa trả lời được"]].concat(qItems.map((x) => [dt(x.ts), botName(x.bot || "main"), x.q, x.answer, x.tokens_in, x.tokens_out, x.cost, x.feedback || "", x.feedback_comment || "", x.unanswered ? "x" : ""])), `hoi-thoai-${new Date().toISOString().slice(0, 10)}.csv`);
 
 // ---------------- TÀI LIỆU ----------------
 let docTimer = null;
+let upBots = [];
 loaders.documents = async () => {
   clearTimeout(docTimer);
   const d = await api("/admin/documents");
+  const showBots = multi();
+  $$(".botcol", $("#dTable")).forEach((th) => (th.hidden = !showBots));
+  $("#upBots").hidden = !showBots;
+  if (showBots && !$("#upBots").firstChild) {
+    upBots = [];
+    $("#upBots").append(el("span", {}, "Dùng cho chatbot"), botPicker([], (v) => (upBots = v)));
+  }
   $("#docLimit").textContent = `${d.items.length} / ${d.limits.maxDocs >= 100000 ? "không giới hạn" : d.limits.maxDocs} tài liệu (bản ${d.limits.editionName}) · tìm kiếm: ${d.embed || "theo từ khóa"}`;
   $("#cats").replaceChildren(...[...new Set(d.items.map((x) => x.category).filter(Boolean))].map((c) => el("option", { value: c })));
   const tb = $("#dTable tbody");
   tb.replaceChildren();
-  if (!d.items.length) tb.append(el("tr", {}, el("td", { colspan: 8, class: "note" }, "Chưa có tài liệu. Tải tài liệu ở khung trên.")));
+  if (!d.items.length) tb.append(el("tr", {}, el("td", { colspan: 9, class: "note" }, "Chưa có tài liệu. Tải tài liệu ở khung trên.")));
   const canEdit = ME.role !== "viewer";
   for (const x of d.items) {
     const title = el("input", { type: "text", value: x.title, style: "min-width:220px" });
@@ -398,6 +456,7 @@ loaders.documents = async () => {
         el("td", {}, (x.ext || "").replace(".", "").toUpperCase()),
         el("td", { class: "num" }, fmt(x.chunks)),
         el("td", {}, st),
+        showBots ? el("td", {}, botPicker(parseBots(x.bots), (v) => api(`/admin/documents/${x.id}`, { method: "PATCH", body: { bots: v } }).catch((e) => alert(e.message)))) : null,
         el("td", {}, pub),
         el("td", {}, en),
         el("td", { class: "num" }, view, " ", el("a", { class: "btn ghost sm", href: `../api/doc/${x.id}`, target: "_blank" }, "File"), canEdit ? [" ", rep, " ", del] : null)
@@ -418,7 +477,7 @@ $("#upForm").onsubmit = async (e) => {
     for (const [i, file] of files.entries()) {
       msg(box, `Đang đọc ${i + 1}/${files.length}: ${file.name}…`);
       try {
-        const r = await api("/admin/documents", { method: "POST", body: { fileName: file.name, base64: await toB64(file), category: f.category.value.trim(), public: f.public.checked } });
+        const r = await api("/admin/documents", { method: "POST", body: { fileName: file.name, base64: await toB64(file), category: f.category.value.trim(), public: f.public.checked, bots: upBots } });
         done.push(`✅ ${r.title}: ${r.chunks} đoạn`);
       } catch (err) {
         done.push(`⚠ ${file.name}: ${err.message}`);
@@ -446,18 +505,19 @@ function renderLeads() {
   const tb = $("#lTable tbody");
   tb.replaceChildren();
   const rows = leads.filter((x) => !f || x.status === f);
-  if (!rows.length) tb.append(el("tr", {}, el("td", { colspan: 6, class: "note" }, "Chưa có ai để lại thông tin.")));
+  if (!rows.length) tb.append(el("tr", {}, el("td", { colspan: 7, class: "note" }, "Chưa có ai để lại thông tin.")));
   for (const x of rows) {
     const sel = el("select", {}, Object.entries(LS).map(([k, v]) => el("option", { value: k, selected: x.status === k }, v)));
     sel.onchange = () => api(`/admin/leads/${x.id}`, { method: "PATCH", body: { status: (x.status = sel.value) } });
     const note = el("textarea", { rows: 2, placeholder: "Ghi chú nội bộ" });
     note.value = x.admin_note || "";
     note.onchange = () => api(`/admin/leads/${x.id}`, { method: "PATCH", body: { adminNote: note.value } });
-    tb.append(el("tr", {}, el("td", { class: "time" }, dt(x.ts)), el("td", {}, el("b", {}, x.name)), el("td", {}, x.org), el("td", {}, x.phone ? el("div", {}, el("a", { href: "tel:" + x.phone }, x.phone)) : null, x.email ? el("div", {}, el("a", { href: "mailto:" + x.email }, x.email)) : null), el("td", {}, x.note, note), el("td", {}, sel)));
+    tb.append(el("tr", {}, el("td", { class: "time" }, dt(x.ts)), multi() ? el("td", {}, el("span", { class: "tag" }, botName(x.bot || "main"))) : null, el("td", {}, el("b", {}, x.name)), el("td", {}, x.org), el("td", {}, x.phone ? el("div", {}, el("a", { href: "tel:" + x.phone }, x.phone)) : null, x.email ? el("div", {}, el("a", { href: "mailto:" + x.email }, x.email)) : null), el("td", {}, x.note, note), el("td", {}, sel)));
   }
 }
 loaders.leads = async () => {
   leads = (await api("/admin/leads")).items;
+  $$(".botcol", $("#lTable")).forEach((th) => (th.hidden = !multi()));
   renderLeads();
 };
 $("#lFilter").onchange = renderLeads;
@@ -627,6 +687,10 @@ $("#pwForm").onsubmit = async (e) => {
 // ---------------- SAO LƯU & HỆ THỐNG ----------------
 loaders.system = async () => {
   const s = await api("/admin/system");
+  const L = await api("/admin/license");
+  FEATURE_NAMES = L.features;
+  AVAILABLE = L.available || [];
+  renderLicense(L.license, L.limits);
   $("#sysInfo").replaceChildren(
     el("p", {}, `Phiên bản ${s.version} · Bản ${s.edition.editionName} · Node.js ${s.node} · ${s.platform} · đã chạy ${fmt(s.uptime / 3600, 1)} giờ`),
     el("p", {}, "Thư mục dữ liệu: ", el("span", { class: "kbd" }, s.dataDir)),
@@ -640,6 +704,134 @@ loaders.system = async () => {
     el("p", { class: "note" }, "Hoặc đặt link / banner trỏ tới: ", el("span", { class: "kbd" }, base + "/"))
   );
 };
+function renderLicense(lic, lim) {
+  const box = $("#licInfo");
+  const d = (s) => s.split("-").reverse().join("/");
+  if (!lic) {
+    box.replaceChildren(el("p", {}, "Đang dùng ", el("b", {}, "bản Miễn phí"), ` (tối đa ${FREE_DOCS} tài liệu, 1 chatbot, 2 tài khoản quản trị). Nhập mã bản quyền Advanced do AIEDU365 cấp để mở thêm: nhiều chatbot cho từng phòng/khoa, không giới hạn tài liệu và các chức năng nâng cao.`));
+  } else {
+    box.replaceChildren(
+      el("div", { class: lic.expired || lic.daysLeft <= 30 ? "lic-warn" : "lic-ok" },
+        el("p", {}, el("b", {}, lic.expired ? "Mã bản quyền đã hết hạn" : "Bản Advanced"), ` · ${lic.school}`),
+        el("p", {}, `Mã số ${lic.id} · cấp ngày ${d(lic.issued)} · hạn dùng đến ${d(lic.expires)}${lic.expired ? " (đã hết hạn – đang chạy bản Miễn phí, dữ liệu giữ nguyên)" : ` (còn ${lic.daysLeft} ngày)`}`),
+        el("p", {}, `Tối đa ${lic.bots} chatbot. Chức năng đang dùng: `, lic.features.filter((f) => AVAILABLE.includes(f)).map((f) => FEATURE_NAMES[f] || f).join("; ") || "(chưa có)", "."),
+        lic.features.some((f) => !AVAILABLE.includes(f)) ? el("p", { class: "note" }, "Mã bản quyền đã gồm thêm: ", lic.features.filter((f) => !AVAILABLE.includes(f)).map((f) => FEATURE_NAMES[f] || f).join("; "), ". Các chức năng này tự mở khi Nhà trường cập nhật lên phiên bản có chức năng đó.") : null)
+    );
+  }
+  $("#licRemove").hidden = !lic || ME.role !== "admin";
+  $("#licForm").hidden = ME.role !== "admin";
+}
+const FREE_DOCS = 50;
+let FEATURE_NAMES = {};
+let AVAILABLE = [];
+$("#licForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("/admin/license", { method: "POST", body: { key: e.target.key.value } });
+    e.target.reset();
+    await refreshMe();
+    msg($("#licMsg"), `✅ Đã kích hoạt bản Advanced cho ${r.license.school}, hạn dùng đến ${r.license.expires.split("-").reverse().join("/")}.`, "ok");
+    loaders.system();
+  } catch (err) {
+    msg($("#licMsg"), "⚠ " + err.message, "bad");
+  }
+};
+$("#licRemove").onclick = async () => {
+  if (!confirm("Gỡ mã bản quyền khỏi máy này? Chatbot về bản Miễn phí (các chatbot phụ tạm ngừng, dữ liệu vẫn giữ). Có thể nhập lại mã sau.")) return;
+  await api("/admin/license", { method: "DELETE" }).catch((e) => alert(e.message));
+  await refreshMe();
+  loaders.system();
+};
+
+// ---------------- CÁC CHATBOT ----------------
+let sysBase = "";
+async function chatBase() {
+  if (!sysBase) {
+    const s = await api("/admin/system").catch(() => null);
+    sysBase = s?.lan?.[0] || location.origin;
+  }
+  return sysBase;
+}
+let editing = null;
+loaders.bots = async () => {
+  const d = await api("/admin/bots");
+  const on = d.limits.features.includes("multibot");
+  $("#botLimit").textContent = on ? `${d.items.length} / ${d.limits.maxBots} chatbot (bản ${d.limits.editionName})` : `Bản ${d.limits.editionName}: 1 chatbot`;
+  $("#botLocked").replaceChildren(on ? "" : el("div", { class: "locked" }, el("b", {}, "🔒 Chức năng bản Advanced. "), "Tạo thêm chatbot cho từng phòng/khoa (Tuyển sinh, Đào tạo, Công tác sinh viên…), mỗi chatbot có kho tài liệu, lời chào, câu hỏi gợi ý và link riêng. ", el("a", { href: "#system" }, "Nhập mã bản quyền →"), d.items.length > 1 ? el("p", { class: "note" }, "Các chatbot phụ dưới đây đang tạm ngừng (người hỏi được chuyển về chatbot chính) cho tới khi có mã bản quyền.") : null));
+  $("#botNew").hidden = !on || ME.role !== "admin";
+  const base = await chatBase();
+  const tb = $("#bTable tbody");
+  tb.replaceChildren();
+  for (const b of d.items) {
+    const link = base + "/" + (b.main ? "" : "?bot=" + b.slug);
+    const en = el("input", { type: "checkbox", checked: b.enabled, disabled: b.main || ME.role === "viewer" });
+    en.onchange = () => api(`/admin/bots/${b.slug}`, { method: "PUT", body: { enabled: en.checked } }).then(refreshMe, (e) => alert(e.message));
+    const edit = el("button", { class: "btn ghost sm" }, b.main ? "Sửa" : "Sửa");
+    edit.onclick = () => (b.main ? (location.hash = "#content") : openBot(b, base));
+    const del = el("button", { class: "btn danger sm" }, "Xóa");
+    del.onclick = async () => {
+      if (!confirm(`Xóa chatbot "${b.name}"? Tài liệu chỉ gán cho chatbot này sẽ trở thành tài liệu dùng chung; câu hỏi cũ vẫn giữ để thống kê.`)) return;
+      await api(`/admin/bots/${b.slug}`, { method: "DELETE" }).catch((e) => alert(e.message));
+      await refreshMe();
+      $("#botEdit").hidden = true;
+      loaders.bots();
+    };
+    tb.append(
+      el("tr", { style: b.enabled ? "" : "opacity:.6" },
+        el("td", {}, el("span", { class: "tag", style: `background:${b.color || "#1F3864"};color:#fff` }, " "), " ", el("b", {}, b.name), b.main ? el("span", { class: "note" }, " (chatbot chính)") : null, b.tagline ? el("div", { class: "note" }, b.tagline) : null),
+        el("td", {}, el("span", { class: "kbd" }, b.slug)),
+        el("td", { class: "num" }, fmt(b.docs)),
+        el("td", { class: "num" }, fmt(b.questions30)),
+        el("td", {}, en),
+        el("td", {}, el("a", { href: link, target: "_blank" }, "Mở ↗")),
+        el("td", { class: "num" }, ME.role !== "viewer" ? edit : null, !b.main && ME.role === "admin" ? [" ", del] : null)
+      )
+    );
+  }
+};
+function embedCode(base, slug) {
+  return el("div", {},
+    el("p", { class: "note" }, "Link trực tiếp (đặt vào banner, menu trang của phòng/khoa):"),
+    el("div", { class: "pre" }, `${base}/?bot=${slug}`),
+    el("p", { class: "note" }, "Nút chat nổi (dán vào trang web của phòng/khoa, trước thẻ </body>):"),
+    el("div", { class: "pre" }, `<script src="${base}/widget.js" data-bot="${slug}" data-label="Hỏi đáp" defer></script>`));
+}
+async function openBot(b, base) {
+  const full = (await api("/admin/bots")).items.find((x) => x.slug === b.slug);
+  const { slug, enabled, sort, created_at, docs, questions30, main, ...data } = full;
+  editing = { slug, data };
+  $("#botEditTitle").textContent = `Chatbot: ${data.name} (${slug})`;
+  $("#botEditor").replaceChildren(editor(editing.data, ""));
+  $("#botEmbed").replaceChildren(embedCode(base, slug));
+  $("#botEditMsg").hidden = true;
+  $("#botEdit").hidden = false;
+  $("#botEdit").scrollIntoView({ behavior: "smooth" });
+}
+$("#botEditClose").onclick = () => ($("#botEdit").hidden = true);
+$("#botEditSave").onclick = async () => {
+  try {
+    await api(`/admin/bots/${editing.slug}`, { method: "PUT", body: { data: editing.data } });
+    await refreshMe();
+    msg($("#botEditMsg"), "✅ Đã lưu.", "ok");
+    loaders.bots();
+  } catch (e) {
+    msg($("#botEditMsg"), "⚠ " + e.message, "bad");
+  }
+};
+$("#bForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("/admin/bots", { method: "POST", body: Object.fromEntries(new FormData(e.target)) });
+    e.target.reset();
+    await refreshMe();
+    msg($("#bMsg"), "✅ Đã thêm chatbot. Điền lời chào, phạm vi, câu hỏi gợi ý ở khung bên dưới rồi gán tài liệu ở trang Tài liệu.", "ok");
+    await loaders.bots();
+    openBot({ slug: r.slug }, await chatBase());
+  } catch (err) {
+    msg($("#bMsg"), "⚠ " + err.message, "bad");
+  }
+};
+
 $("#restoreForm").onsubmit = async (e) => {
   e.preventDefault();
   const f = e.target.zip.files[0];

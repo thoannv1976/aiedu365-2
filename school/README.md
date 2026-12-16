@@ -27,7 +27,19 @@ Quên mật khẩu: `node server/main.js --reset-password <tên đăng nhập>` 
 
 ## Bản Miễn phí / Advanced
 
-Miễn phí: 1 chatbot, tối đa 50 tài liệu, 2 tài khoản quản trị. Advanced (mã bản quyền, giai đoạn 4): không giới hạn tài liệu, phân vai Biên tập / Chỉ xem và các chức năng cao cấp. Xem `server/lib/license.js`.
+- **Miễn phí:** 1 chatbot, tối đa 50 tài liệu, 2 tài khoản quản trị.
+- **Advanced:** mở bằng mã bản quyền do AIEDU365 cấp (Quản trị → Sao lưu & hệ thống → Bản quyền). Mã ghi tên trường, hạn dùng, số chatbot tối đa và các chức năng; chatbot kiểm tra chữ ký số Ed25519 ngay trên máy, không cần Internet. Hết hạn thì tự về bản Miễn phí, dữ liệu giữ nguyên.
+- Chức năng đã có trong v1.1.0: **nhiều chatbot** (mỗi phòng/khoa một chatbot với lời chào, phạm vi, câu hỏi gợi ý, màu, kho tài liệu, link `/?bot=<mã>` và nút chat `data-bot="<mã>"` riêng), không giới hạn tài liệu. Danh sách chức năng: `server/lib/features.js` (`AVAILABLE` = đã có).
+
+### Cấp mã bản quyền (chỉ tại máy AIEDU365)
+
+Khóa bí mật **không** nằm trong repo (`*.pem` bị bỏ qua). Tạo một lần bằng `node tools/license/keygen.mjs "<thư mục>"` (ghi khóa công khai vào `server/lib/license-key.js`). Cấp mã:
+
+```
+node tools/license/issue.mjs --school "Trường Đại học ABC" --expires 2027-12-31 [--bots 20] [--features all] [--note "HĐ số …"]
+```
+
+Mỗi mã được ghi vào `da-cap-ma.csv` cạnh khóa bí mật (`--test` ghi vào `ma-thu-nghiem.csv`). Mất khóa bí mật thì không cấp được mã mới cho các bản đã phát hành.
 
 ## Ghi chú Local AI
 

@@ -1,6 +1,9 @@
 // Chatbot hỏi đáp theo tài liệu của trường – trang chat
 const params = new URLSearchParams(location.search);
 const API = "api";
+const BOT = (params.get("bot") || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+const BQ = BOT ? `?bot=${BOT}` : "";
+const HIST_KEY = "chat_hist" + (BOT ? "_" + BOT : "");
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -17,13 +20,13 @@ if (params.get("embed") === "1") document.documentElement.classList.add("embedde
 const state = {
   cfg: null,
   docs: [],
-  history: JSON.parse(sessionStorage.getItem("chat_hist") || "[]"),
+  history: JSON.parse(sessionStorage.getItem(HIST_KEY) || "[]"),
   busy: false,
   ctrl: null,
   uid: localStorage.getItem("chat_uid") || (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36)),
 };
 localStorage.setItem("chat_uid", state.uid);
-const saveHist = () => sessionStorage.setItem("chat_hist", JSON.stringify(state.history.slice(-30)));
+const saveHist = () => sessionStorage.setItem(HIST_KEY, JSON.stringify(state.history.slice(-30)));
 
 // ---------------- markdown tối giản, an toàn ----------------
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -208,7 +211,7 @@ async function ask(q) {
     const r = await fetch(`${API}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: state.history.slice(-10), uid: state.uid, page: document.referrer || location.href }),
+      body: JSON.stringify({ messages: state.history.slice(-10), uid: state.uid, bot: BOT, page: document.referrer || location.href }),
       signal: state.ctrl.signal,
     });
     if (!r.ok || !r.body) {
@@ -309,7 +312,7 @@ function renderFaq() {
 
 async function loadRecent() {
   try {
-    const { items } = await (await fetch(`${API}/recent`)).json();
+    const { items } = await (await fetch(`${API}/recent${BQ}`)).json();
     const ul = $("#recent");
     ul.replaceChildren();
     if (!items.length) ul.append(el("li", { class: "muted" }, "Chưa có câu hỏi nào."));
@@ -363,7 +366,7 @@ $("#leadForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (e.submitter?.value === "cancel") return $("#leadDialog").close();
   const f = e.target;
-  const data = { ...Object.fromEntries(new FormData(f)), qid: f.dataset.qid, uid: state.uid, page: document.referrer || location.href };
+  const data = { ...Object.fromEntries(new FormData(f)), qid: f.dataset.qid, uid: state.uid, bot: BOT, page: document.referrer || location.href };
   const msg = $("#leadMsg");
   msg.textContent = "Đang gửi…";
   try {
@@ -386,7 +389,7 @@ function setSaving(on, message) {
 
 // ---------------- khởi động ----------------
 async function init() {
-  const cfg = await (await fetch(`${API}/public-config`)).json();
+  const cfg = await (await fetch(`${API}/public-config${BQ}`)).json();
   state.cfg = cfg;
   const o = cfg.org;
   document.title = `${cfg.bot.name} – ${o.shortName || o.name}`;
@@ -398,9 +401,22 @@ async function init() {
   if (o.website) $("#brandLink").href = o.website;
   if (o.hotline) Object.assign($("#hotline"), { hidden: false, href: "tel:" + o.hotline.replace(/\s/g, ""), textContent: "☎ " + o.hotline });
   $("#btnContact").hidden = !cfg.leadForm;
+  // nhiều chatbot: cho người hỏi chuyển sang chatbot của phòng/khoa khác
+  if (cfg.bots?.length > 1) {
+    const sel = el("select", { id: "botSwitch", "aria-label": "Chọn chatbot" });
+    for (const b of cfg.bots) sel.append(Object.assign(el("option", { value: b.slug }), { textContent: b.name, selected: b.slug === cfg.bot.slug }));
+    sel.onchange = () => {
+      const u = new URL(location.href);
+      if (sel.value === "main") u.searchParams.delete("bot");
+      else u.searchParams.set("bot", sel.value);
+      u.searchParams.delete("q");
+      location.href = u.toString();
+    };
+    $(".top-actions").prepend(sel);
+  }
   setSaving(cfg.saving, cfg.savingMessage);
   try {
-    state.docs = (await (await fetch(`${API}/documents`)).json()).items || [];
+    state.docs = (await (await fetch(`${API}/documents${BQ}`)).json()).items || [];
   } catch {}
   renderFaq();
   renderSide();

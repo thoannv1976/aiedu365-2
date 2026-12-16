@@ -1,7 +1,7 @@
 /*
  * Nút chat nổi AIEDU365 – gắn vào bất kỳ trang nào (vd. aiedu365.com):
  *   <script src="https://aiedu365.web.app/widget.js" defer></script>
- * Tùy chọn: data-label="Hỏi đáp"  data-color="#1F3864"  data-mode="popup|newtab"
+ * Tùy chọn: data-label="Hỏi đáp"  data-color="#1F3864"  data-mode="popup|newtab"  data-bot="tuyensinh" (bản Advanced)
  */
 (function () {
   var s = document.currentScript;
@@ -9,6 +9,8 @@
   var label = s.getAttribute("data-label") || "Hỏi đáp";
   var color = s.getAttribute("data-color") || "#1F3864";
   var mode = s.getAttribute("data-mode") || "popup";
+  var bot = (s.getAttribute("data-bot") || "").replace(/[^a-z0-9-]/gi, "");
+  var page = base + (bot ? "?bot=" + bot : "");
   var small = window.matchMedia("(max-width: 640px)").matches;
 
   var btn = document.createElement("button");
@@ -19,12 +21,12 @@
 
   var frame, wrap;
   function open() {
-    if (mode === "newtab" || small) { window.open(base, "_blank", "noopener"); return; }
+    if (mode === "newtab" || small) { window.open(page, "_blank", "noopener"); return; }
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.style.cssText = "position:fixed;right:20px;bottom:84px;z-index:2147483000;width:min(980px,calc(100vw - 40px));height:min(760px,calc(100vh - 110px));border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);background:#fff";
       frame = document.createElement("iframe");
-      frame.src = base + "?embed=1";
+      frame.src = base + "?embed=1" + (bot ? "&bot=" + bot : "");
       frame.title = "Trợ lý hỏi đáp";
       frame.allow = "clipboard-write";
       frame.style.cssText = "width:100%;height:100%;border:0";
@@ -35,7 +37,7 @@
       close.style.cssText = "position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:22px;cursor:pointer";
       close.onclick = function () { wrap.style.display = "none"; };
       var full = document.createElement("a");
-      full.href = base; full.target = "_blank"; full.rel = "noopener"; full.textContent = "⤢";
+      full.href = page; full.target = "_blank"; full.rel = "noopener"; full.textContent = "⤢";
       full.title = "Mở toàn màn hình";
       full.style.cssText = "position:absolute;top:10px;right:50px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center;text-decoration:none;color:#333;font-size:16px";
       wrap.appendChild(frame); wrap.appendChild(close); wrap.appendChild(full);

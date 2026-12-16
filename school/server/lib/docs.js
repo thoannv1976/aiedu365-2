@@ -6,6 +6,7 @@ import { q1, qa, run, tx, nowIso, UPLOAD_DIR } from "./db.js";
 import { fileToMarkdown } from "./extract.js";
 import { embedTexts, embedTarget, embedKey } from "./providers.js";
 import { limits } from "./license.js";
+import { parseBots, cleanBotList } from "./bots.js";
 
 const MAX_CHARS = 1300;
 
@@ -92,6 +93,10 @@ function terms(s) {
 
 export const index = { chunks: [], df: new Map(), avgLen: 1, docs: new Map(), embedKey: "" };
 
+/** Tài liệu dùng cho một chatbot: tài liệu "dùng chung" (không gán) + tài liệu gán cho chatbot đó. bot = null: mọi tài liệu. */
+export const docForBot = (d, bot) => !bot || !parseBots(d.bots).length || parseBots(d.bots).includes(bot);
+export const docsForBot = (bot) => [...index.docs.values()].filter((d) => docForBot(d, bot));
+
 const unpack = (b) => (b ? new Float32Array(Uint8Array.from(b).buffer) : null);
 const pack = (v) => (v ? Buffer.from(v.buffer, v.byteOffset, v.byteLength) : null);
 
@@ -109,7 +114,7 @@ export function loadIndex() {
     for (const t of tf.keys()) index.df.set(t, (index.df.get(t) || 0) + 1);
     const len = [...tf.values()].reduce((a, b) => a + b, 0);
     total += len;
-    return { id: r.id, docId: r.doc_id, idx: r.idx, section: r.section, text: r.text, head, tf, len, vec: unpack(r.vec), embed: doc.embed_model || "" };
+    return { id: r.id, docId: r.doc_id, idx: r.idx, section: r.section, text: r.text, head, tf, len, vec: unpack(r.vec), embed: doc.embed_model || "", bots: parseBots(doc.bots) };
   });
   index.avgLen = total / Math.max(1, index.chunks.length);
   index.embedKey = embedKey(embedTarget());
@@ -135,16 +140,17 @@ function dot(a, b) {
 }
 
 /** Tìm đoạn liên quan. Trả về { chunks, topScore, embedTokens, mode }. */
-export async function search(query, { k = 8, context = "" } = {}) {
-  if (!index.chunks.length) return { chunks: [], topScore: 0, embedTokens: 0, mode: "empty" };
+export async function search(query, { k = 8, context = "", bot = null } = {}) {
+  const pool = bot ? index.chunks.filter((c) => !c.bots.length || c.bots.includes(bot)) : index.chunks;
+  if (!pool.length) return { chunks: [], topScore: 0, embedTokens: 0, mode: "empty" };
   const qTerms = [...new Set(terms(context ? context + " " + query : query))];
-  const bm = index.chunks.map((c) => bm25(qTerms, c));
+  const bm = pool.map((c) => bm25(qTerms, c));
   const bmMax = Math.max(1e-6, ...bm);
   let qv = null;
   let embedTokens = 0;
   const target = embedTarget();
   const key = embedKey(target);
-  if (target && index.chunks.some((c) => c.vec && c.embed === key)) {
+  if (target && pool.some((c) => c.vec && c.embed === key)) {
     try {
       const r = await embedTexts([context ? `${context}\n${query}` : query], "query", target);
       qv = r.vecs[0];
@@ -153,7 +159,7 @@ export async function search(query, { k = 8, context = "" } = {}) {
       console.warn("Nhúng câu hỏi lỗi, chỉ tìm theo từ khóa:", e.message);
     }
   }
-  const scored = index.chunks.map((c, i) => {
+  const scored = pool.map((c, i) => {
     const kw = bm[i] / bmMax; // 0..1
     const vs = qv && c.vec && c.embed === key && c.vec.length === qv.length ? dot(qv, c.vec) : null;
     const s = vs === null ? kw * 0.75 : vs + 0.25 * kw;
@@ -178,18 +184,20 @@ export async function search(query, { k = 8, context = "" } = {}) {
 const EXTS = [".docx", ".pdf", ".txt", ".md"];
 
 export function listDocuments() {
-  return qa("SELECT id,title,category,filename,ext,size,status,error,chunks,chars,enabled,public,embed_model,created_at,updated_at FROM documents ORDER BY category, title");
+  return qa("SELECT id,title,category,filename,ext,size,status,error,chunks,chars,enabled,public,embed_model,bots,created_at,updated_at FROM documents ORDER BY category, title");
 }
 
-export function publicDocuments() {
-  return qa("SELECT id,title,category,ext,public FROM documents WHERE enabled=1 AND status='ready' ORDER BY category, title");
+export function publicDocuments(bot = null) {
+  return qa("SELECT id,title,category,ext,public,bots FROM documents WHERE enabled=1 AND status='ready' ORDER BY category, title")
+    .filter((d) => docForBot(d, bot))
+    .map(({ bots, ...d }) => d);
 }
 
 /**
  * Thêm tài liệu mới hoặc thay nội dung tài liệu cũ (replaceId).
  * Đọc nội dung + chia đoạn ngay; nhúng vector chạy nền rồi cập nhật trạng thái.
  */
-export async function addDocument({ fileName, buf, title, category = "", isPublic = false, replaceId = null }) {
+export async function addDocument({ fileName, buf, title, category = "", isPublic = false, replaceId = null, bots }) {
   const ext = path.extname(fileName || "").toLowerCase();
   if (!EXTS.includes(ext)) throw new Error("Chỉ nhận file .docx, .pdf, .txt, .md");
   if (buf.length > 30e6) throw new Error("File quá lớn (tối đa 30 MB)");
@@ -209,10 +217,11 @@ export async function addDocument({ fileName, buf, title, category = "", isPubli
     if (id) {
       run("UPDATE documents SET title=?, category=?, filename=?, ext=?, size=?, sha256=?, status='processing', error=NULL, chunks=?, chars=?, public=?, embed_model=NULL, updated_at=? WHERE id=?",
         title, category, fileName, ext, buf.length, sha, parts.length, md.length, isPublic ? 1 : 0, now, id);
+      if (bots !== undefined) run("UPDATE documents SET bots=? WHERE id=?", cleanBotList(bots), id);
       run("DELETE FROM chunks WHERE doc_id=?", id);
     } else {
-      id = Number(run("INSERT INTO documents(title,category,filename,ext,size,sha256,status,chunks,chars,public,created_at,updated_at) VALUES(?,?,?,?,?,?,'processing',?,?,?,?,?)",
-        title, category, fileName, ext, buf.length, sha, parts.length, md.length, isPublic ? 1 : 0, now, now).lastInsertRowid);
+      id = Number(run("INSERT INTO documents(title,category,filename,ext,size,sha256,status,chunks,chars,public,bots,created_at,updated_at) VALUES(?,?,?,?,?,?,'processing',?,?,?,?,?,?)",
+        title, category, fileName, ext, buf.length, sha, parts.length, md.length, isPublic ? 1 : 0, cleanBotList(bots), now, now).lastInsertRowid);
     }
     const ins = (i, p) => run("INSERT INTO chunks(doc_id,idx,section,text) VALUES(?,?,?,?)", id, i, p.section, p.text);
     parts.forEach((p, i) => ins(i, p));
@@ -260,6 +269,7 @@ export function updateDocument(id, p) {
   run("UPDATE documents SET title=?, category=?, enabled=?, public=?, updated_at=? WHERE id=?",
     String(p.title ?? d.title).slice(0, 200), String(p.category ?? d.category).slice(0, 100),
     p.enabled === undefined ? d.enabled : p.enabled ? 1 : 0, p.public === undefined ? d.public : p.public ? 1 : 0, nowIso(), id);
+  if (p.bots !== undefined) run("UPDATE documents SET bots=? WHERE id=?", cleanBotList(p.bots), id);
   loadIndex();
 }
 

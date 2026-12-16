@@ -11,9 +11,11 @@ import { listModels, testChat, embedTarget, embedKey } from "./lib/providers.js"
 import { loadIndex, index, listDocuments, publicDocuments, addDocument, updateDocument, deleteDocument, documentFile, documentText, reindexAll } from "./lib/docs.js";
 import { handleChat, recentQuestions, saveFeedback, saveLead, savingState, monthUsage, checkRate, hash } from "./lib/chat.js";
 import { makeBackup, restoreBackup } from "./lib/backup.js";
-import { limits } from "./lib/license.js";
+import { limits, licenseInfo, activateLicense, removeLicense, FEATURES } from "./lib/license.js";
+import { AVAILABLE } from "./lib/features.js";
+import { listBots, resolveBot, botView, publicBots, createBot, updateBot, deleteBot, MAIN } from "./lib/bots.js";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
@@ -58,13 +60,15 @@ const aiReady = () => {
 };
 
 // ---------------- public ----------------
-function publicConfig() {
+function publicConfig(slug) {
   const c = getConfig();
   const sv = savingState();
+  const v = botView(resolveBot(slug));
   return {
-    org: c.org,
-    bot: { name: c.bot.name, tagline: c.bot.tagline, welcome: c.bot.welcome, addressing: c.bot.addressing },
-    site: c.site,
+    org: { ...c.org, color: v.color },
+    bot: { slug: v.slug, name: v.bot.name, tagline: v.bot.tagline, welcome: v.bot.welcome, addressing: v.bot.addressing },
+    bots: publicBots(),
+    site: v.site,
     leadForm: c.leadForm,
     saving: sv.saving,
     savingMessage: sv.saving ? sv.message : "",
@@ -82,9 +86,13 @@ async function handleApi(req, res, url) {
   const ip = clientIp(req);
 
   if (p === "/api/health") return send(res, 200, { ok: true, version: VERSION, docs: index.docs.size, chunks: index.chunks.length });
-  if (p === "/api/public-config" && M === "GET") return send(res, 200, publicConfig());
-  if (p === "/api/recent" && M === "GET") return send(res, 200, { items: recentQuestions(12) });
-  if (p === "/api/documents" && M === "GET") return send(res, 200, { items: getConfig().site.showDocuments ? publicDocuments() : [] });
+  const qbot = url.searchParams.get("bot");
+  if (p === "/api/public-config" && M === "GET") return send(res, 200, publicConfig(qbot));
+  if (p === "/api/recent" && M === "GET") return send(res, 200, { items: recentQuestions(12, qbot) });
+  if (p === "/api/documents" && M === "GET") {
+    const b = resolveBot(qbot);
+    return send(res, 200, { items: getConfig().site.showDocuments ? publicDocuments(limits().features.includes("multibot") ? b : null) : [] });
+  }
   let m = p.match(/^\/api\/doc\/(\d+)$/);
   if (m && M === "GET") {
     const f = documentFile(Number(m[1]), !!A.currentUser(req));
@@ -183,7 +191,35 @@ async function handleApi(req, res, url) {
 
   try {
     if (a === "/logout" && M === "POST") return A.logout(user.token), send(res, 200, { ok: true }, { "Set-Cookie": A.sessionCookie("", secure(req)) });
-    if (a === "/me" && M === "GET") return send(res, 200, { id: user.id, username: user.username, name: user.name, role: user.role, version: VERSION, edition: limits() });
+    if (a === "/me" && M === "GET") return send(res, 200, { id: user.id, username: user.username, name: user.name, role: user.role, version: VERSION, edition: limits(), license: licenseInfo(), bots: listBots().map(({ slug, name, main, enabled }) => ({ slug, name, main, enabled })) });
+
+    // bản quyền
+    if (a === "/license" && M === "GET") return need("view"), send(res, 200, { license: licenseInfo(), limits: limits(), features: FEATURES, available: AVAILABLE });
+    if (a === "/license" && M === "POST") {
+      need("admin");
+      const b = await readBody(req);
+      const info = activateLicense(b.key);
+      loadIndex();
+      return send(res, 200, { ok: true, license: info, limits: limits() });
+    }
+    if (a === "/license" && M === "DELETE") return need("admin"), removeLicense(), loadIndex(), send(res, 200, { ok: true, limits: limits() });
+
+    // các chatbot
+    if (a === "/bots" && M === "GET") {
+      need("view");
+      const counts = Object.fromEntries(qa("SELECT bot, COUNT(*) AS n FROM questions WHERE ts >= ? GROUP BY bot", new Date(Date.now() - 30 * 86400000).toISOString()).map((r) => [r.bot, r.n]));
+      const docs = qa("SELECT bots FROM documents");
+      const items = listBots().map((b) => ({ ...b, questions30: counts[b.slug] || 0, docs: docs.filter((d) => !d.bots || d.bots.split(",").includes(b.slug)).length }));
+      return send(res, 200, { items, limits: limits() });
+    }
+    if (a === "/bots" && M === "POST") {
+      need("admin");
+      const b = await readBody(req);
+      return send(res, 200, { ok: true, slug: createBot(b) });
+    }
+    m = a.match(/^\/bots\/([a-z0-9-]+)$/);
+    if (m && m[1] !== MAIN && M === "PUT") return need("edit"), updateBot(m[1], await readBody(req)), send(res, 200, { ok: true });
+    if (m && m[1] !== MAIN && M === "DELETE") return need("admin"), deleteBot(m[1]), loadIndex(), send(res, 200, { ok: true });
     if (a === "/password" && M === "POST") {
       const b = await readBody(req);
       const u = q1("SELECT pass_hash FROM users WHERE id=?", user.id);
@@ -247,7 +283,7 @@ async function handleApi(req, res, url) {
     if (a === "/documents" && M === "POST") {
       need("edit");
       const b = await readBody(req, 45_000_000);
-      const r = await addDocument({ fileName: String(b.fileName || ""), buf: Buffer.from(String(b.base64 || ""), "base64"), title: b.title, category: b.category, isPublic: !!b.public, replaceId: b.replaceId ? Number(b.replaceId) : null });
+      const r = await addDocument({ fileName: String(b.fileName || ""), buf: Buffer.from(String(b.base64 || ""), "base64"), title: b.title, category: b.category, isPublic: !!b.public, replaceId: b.replaceId ? Number(b.replaceId) : null, bots: b.bots });
       return send(res, 200, r);
     }
     if (a === "/documents/reindex" && M === "POST") {
@@ -266,7 +302,8 @@ async function handleApi(req, res, url) {
       const f = url.searchParams.get("filter") || "all";
       const where = { all: "1=1", unanswered: "unanswered=1", down: "feedback=-1", up: "feedback=1", pinned: "pinned=1", hidden: "hidden=1", saving: "saving=1" }[f] || "1=1";
       const before = Number(url.searchParams.get("before")) || 1e15;
-      return send(res, 200, { items: qa(`SELECT * FROM questions WHERE ${where} AND id < ? ORDER BY id DESC LIMIT 200`, before) });
+      const bf = url.searchParams.get("bot") || "";
+      return send(res, 200, { items: qa(`SELECT * FROM questions WHERE ${where} AND id < ? AND (?='' OR bot=?) ORDER BY id DESC LIMIT 200`, before, bf, bf) });
     }
     m = a.match(/^\/questions\/(\d+)$/);
     if (m && M === "PATCH") {
@@ -322,7 +359,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true, ...r }, { "Set-Cookie": A.sessionCookie("", secure(req)) });
     }
     if (a === "/system" && M === "GET")
-      return need("view"), send(res, 200, { version: VERSION, node: process.version, dataDir: DATA_DIR, port: PORT, lan: lanAddresses(), platform: `${os.type()} ${os.release()}`, edition: limits(), uptime: Math.round(process.uptime()) });
+      return need("view"), send(res, 200, { version: VERSION, node: process.version, dataDir: DATA_DIR, port: PORT, lan: lanAddresses(), platform: `${os.type()} ${os.release()}`, edition: limits(), license: licenseInfo(), uptime: Math.round(process.uptime()) });
 
     return send(res, 404, { error: "not found" });
   } catch (e) {

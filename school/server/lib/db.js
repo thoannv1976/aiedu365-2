@@ -41,13 +41,26 @@ CREATE TABLE IF NOT EXISTS usage_day (
   day TEXT PRIMARY KEY, questions INTEGER DEFAULT 0, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
   tokens_embed INTEGER DEFAULT 0, cost REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS rl (key TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bots (
+  id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, data TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, sort INTEGER DEFAULT 0, created_at TEXT NOT NULL);
 `;
+
+// Cột thêm ở các phiên bản sau (cơ sở dữ liệu cũ được nâng cấp khi mở)
+const MIGRATIONS = [
+  ["documents", "bots", "TEXT NOT NULL DEFAULT ''"], // danh sách chatbot dùng tài liệu, rỗng = mọi chatbot
+  ["questions", "bot", "TEXT NOT NULL DEFAULT 'main'"],
+  ["leads", "bot", "TEXT NOT NULL DEFAULT 'main'"],
+];
 
 export let db = open();
 
 function open() {
   const d = new DatabaseSync(DB_FILE);
   d.exec(SCHEMA);
+  for (const [t, c, def] of MIGRATIONS) {
+    if (!d.prepare(`PRAGMA table_info(${t})`).all().some((r) => r.name === c)) d.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`);
+  }
+  d.exec("CREATE INDEX IF NOT EXISTS questions_bot ON questions(bot, id)");
   return d;
 }
 

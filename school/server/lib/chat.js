@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { q1, qa, run, nowIso, vnDate, vnHour } from "./db.js";
 import { getConfig } from "./config.js";
 import { chatStream, embedTarget } from "./providers.js";
-import { search, index } from "./docs.js";
+import { search, docsForBot } from "./docs.js";
+import { resolveBot, botView, multibotOn } from "./bots.js";
 
 export const hash = (s) => createHash("sha256").update(String(s) + "|aiedu365-school").digest("hex").slice(0, 20);
 
@@ -58,12 +59,12 @@ function today() {
   return new Date().toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-function stablePrompt() {
+function stablePrompt(view, docBot) {
   const c = getConfig();
   const o = c.org;
-  const b = c.bot;
+  const b = view.bot;
   const contact = [o.hotline && `điện thoại ${o.hotline}`, o.email && `email ${o.email}`, o.website && `website ${o.website}`, o.address && `địa chỉ ${o.address}`].filter(Boolean).join("; ");
-  const docs = [...index.docs.values()].map((d) => `- ${d.title}${d.category ? ` (${d.category})` : ""}`).join("\n");
+  const docs = docsForBot(docBot).map((d) => `- ${d.title}${d.category ? ` (${d.category})` : ""}`).join("\n");
   return `Bạn là "${b.name}" của ${o.name}. Người hỏi là ${b.audience}. Gọi người hỏi là "${b.addressing}", xưng "tôi".
 
 NGUYÊN TẮC BẮT BUỘC
@@ -98,8 +99,8 @@ function isShareable(q, topScore) {
   return topScore >= 0.5;
 }
 
-export function recentQuestions(limit = 12) {
-  const rows = qa("SELECT q, pinned FROM questions WHERE hidden=0 AND (pinned=1 OR public=1) ORDER BY pinned DESC, id DESC LIMIT 80");
+export function recentQuestions(limit = 12, bot = "main") {
+  const rows = qa("SELECT q, pinned FROM questions WHERE hidden=0 AND (pinned=1 OR public=1) AND bot=? ORDER BY pinned DESC, id DESC LIMIT 80", resolveBot(bot));
   const seen = new Set();
   const out = [];
   for (const r of rows) {
@@ -118,26 +119,28 @@ export async function handleChat({ body, ip, send, signal }) {
   const last = msgs[msgs.length - 1];
   const q = String(last?.content || "").trim().slice(0, 1500);
   const uid = typeof body.uid === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(body.uid) ? body.uid : "";
-  const base = { ts: nowIso(), q, uid: hash(uid || ip), page: String(body.page || "").slice(0, 300) };
+  const bot = resolveBot(body.bot);
+  const docBot = multibotOn() ? bot : null; // hết bản quyền: chatbot chính dùng mọi tài liệu
+  const base = { ts: nowIso(), q, uid: hash(uid || ip), page: String(body.page || "").slice(0, 300), bot };
 
   const sv = savingState();
   if (sv.saving) {
     send("saving", { message: sv.message, reason: sv.reason });
-    const r = run("INSERT INTO questions(ts,q,uid,page,saving) VALUES(?,?,?,?,1)", base.ts, q, base.uid, base.page);
+    const r = run("INSERT INTO questions(ts,q,uid,page,saving,bot) VALUES(?,?,?,?,1,?)", base.ts, q, base.uid, base.page, bot);
     send("done", { qid: Number(r.lastInsertRowid), saving: true });
     return;
   }
 
   const t0 = Date.now();
   const prevUser = msgs.slice(0, -1).filter((m) => m.role === "user").slice(-2).map((m) => String(m.content).slice(0, 300)).join("\n");
-  const found = await search(q, { context: prevUser });
+  const found = await search(q, { context: prevUser, bot: docBot });
   send("meta", { docs: [...new Set(found.chunks.map((c) => c.docId))], mode: found.mode });
   const messages = msgs.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).replace(/<<\s*G[OỢ]I[_ ]?[YÝ]\s*>>.*$/si, "").slice(0, 3000) || "…" }));
   messages[messages.length - 1].content = q;
   // Claude yêu cầu tin nhắn đầu là của người dùng
   while (messages.length && messages[0].role !== "user") messages.shift();
 
-  const system = { stable: stablePrompt(), dynamic: dynamicPrompt(found.chunks) };
+  const system = { stable: stablePrompt(botView(bot), docBot), dynamic: dynamicPrompt(found.chunks) };
   let r = await chatStream({ system, messages, onText: (t) => send("delta", { t }), signal });
   if (!r.text.trim() && !signal?.aborted) r = await chatStream({ system, messages, onText: (t) => send("delta", { t }), signal });
 
@@ -146,11 +149,11 @@ export async function handleChat({ body, ip, send, signal }) {
   recordUsage(usage, cost);
   const clean = r.text.replace(/<<\s*G[OỢ]I[_ ]?[YÝ]\s*>>.*$/si, "").trim();
   const ins = run(
-    `INSERT INTO questions(ts,q,answer,docs,top_score,public,unanswered,tokens_in,tokens_out,tokens_embed,cost,ms,provider,model,uid,page)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO questions(ts,q,answer,docs,top_score,public,unanswered,tokens_in,tokens_out,tokens_embed,cost,ms,provider,model,uid,page,bot)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     base.ts, q, clean.slice(0, 8000), JSON.stringify([...new Set(found.chunks.slice(0, 4).map((c) => c.docId))]),
     Math.round(found.topScore * 1000) / 1000, isShareable(q, found.topScore) ? 1 : 0, /chưa nêu|chưa có thông tin/i.test(clean) ? 1 : 0,
-    usage.in, usage.out, usage.embed, cost, Date.now() - t0, r.provider, r.model, base.uid, base.page
+    usage.in, usage.out, usage.embed, cost, Date.now() - t0, r.provider, r.model, base.uid, base.page, bot
   );
   send("done", { qid: Number(ins.lastInsertRowid), ms: Date.now() - t0 });
 }
@@ -168,6 +171,6 @@ export function saveLead(b, meta) {
   if (!lead.name || !(lead.phone || lead.email)) throw new Error("Vui lòng nhập họ tên và số điện thoại hoặc email.");
   if (lead.phone && !/^[+\d][\d .-]{7,15}$/.test(lead.phone)) throw new Error("Số điện thoại chưa đúng.");
   if (lead.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) throw new Error("Email chưa đúng.");
-  run("INSERT INTO leads(ts,name,org,role,phone,email,note,topic,uid,qid,page) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-    nowIso(), lead.name, lead.org, lead.role, lead.phone, lead.email, lead.note, lead.topic, meta.uid, Number(meta.qid) || null, meta.page);
+  run("INSERT INTO leads(ts,name,org,role,phone,email,note,topic,uid,qid,page,bot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+    nowIso(), lead.name, lead.org, lead.role, lead.phone, lead.email, lead.note, lead.topic, meta.uid, Number(meta.qid) || null, meta.page, resolveBot(b.bot));
 }
