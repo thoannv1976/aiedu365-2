@@ -5,7 +5,9 @@ import { db, FieldValue } from "./db.js";
 import { kb } from "./kb.js";
 
 export const SR_STATUSES = { new: "Mới", sent: "Đã gửi phần mềm", installed: "Đã cài", advanced: "Quan tâm Advanced", rejected: "Không phù hợp" };
-const NEEDS = { free: "Bản miễn phí", advanced: "Tư vấn bản Advanced" };
+const NEEDS = { free: "Bản miễn phí", advanced: "Tư vấn bản Advanced", offer2027: "Ưu đãi 2027 (đăng ký khóa học)" };
+// Giải pháp tặng trong Ưu đãi đặc biệt 2027 (trang /uu-dai-2027)
+export const GIFTS = { chatbot: "Chatbot AI hỏi đáp", aicheck: "AI-CHECK: sàng lọc trùng lặp & dấu hiệu dùng AI", aioffice: "AI-OFFICE: Trợ lý AI văn phòng" };
 const AIS = { gemini: "Gemini (khóa API)", local: "Local AI (máy chủ AI của trường)", other: "Claude / OpenAI", unknown: "Chưa rõ" };
 const mem = new Map();
 
@@ -64,6 +66,10 @@ export async function saveSoftwareRequest(b, meta) {
     need: NEEDS[b.need] ? b.need : "free",
     ai: AIS[b.ai] ? b.ai : "unknown",
     note: s(b.note, 1000),
+    // Ưu đãi 2027: khóa đăng ký, số học viên, giải pháp quan tâm
+    register: (Array.isArray(b.register) ? b.register : []).map((c) => s(c, 6)).filter((c) => /^K5\d$/.test(c)).slice(0, 9),
+    students: Math.max(0, Math.min(99, parseInt(b.students, 10) || 0)),
+    gifts: (Array.isArray(b.gifts) ? b.gifts : []).filter((g) => GIFTS[g]).slice(0, 3),
   };
   if (!b.consent) throw err("Vui lòng đánh dấu đồng ý xử lý dữ liệu cá nhân.");
   if (r.name.length < 2) throw err("Vui lòng nhập họ và tên.");
@@ -135,7 +141,7 @@ export async function countNewSoftware() {
   return (await db.collection("software_requests").where("status", "==", "new").count().get()).data().count;
 }
 
-export const SR_LABELS = { statuses: SR_STATUSES, needs: NEEDS, ais: AIS };
+export const SR_LABELS = { statuses: SR_STATUSES, needs: NEEDS, ais: AIS, gifts: GIFTS };
 
 // ---------------- chatbot nhận ra câu hỏi về phần mềm ----------------
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");

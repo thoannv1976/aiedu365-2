@@ -350,6 +350,19 @@ let swItems = [];
 let swLabels = { statuses: {}, needs: {}, ais: {} };
 let swSettings = null;
 const COURSE_TXT = (c) => (c === "khac" ? "Khóa K1–K20" : c === "none" ? "Chưa tham dự" : c);
+// Ưu đãi 2027: gói quà theo số học viên (từ 3: 3 giải pháp; từ 2: 2 giải pháp; còn lại: Chatbot)
+const offerTier = (x) => (x.students >= 3 ? "3 giải pháp" : x.students >= 2 ? "2 giải pháp" : "Chatbot");
+function offerInfo(x) {
+  if (x.need !== "offer2027" && !x.students && !(x.register || []).length) return null;
+  const g = (x.gifts || []).map((k) => swLabels.gifts?.[k] || k).join("; ");
+  return el(
+    "div",
+    { class: "note" },
+    el("span", { class: "tag amber" }, "🎁 " + offerTier(x)),
+    ` Đăng ký: ${(x.register || []).join(", ") || "—"} · ${x.students || 0} học viên`,
+    g ? el("div", {}, "Quan tâm: " + g) : null
+  );
+}
 function renderSoftware() {
   const term = $("#swSearch").value.trim().toLowerCase();
   const st = $("#swFilter").value;
@@ -390,7 +403,7 @@ function renderSoftware() {
         el("td", {}, el("b", {}, x.name), x.role ? el("div", { class: "note" }, x.role) : null),
         el("td", {}, x.org, el("div", {}, verify)),
         el("td", {}, el("div", {}, el("a", { href: "mailto:" + x.email }, x.email)), el("div", {}, el("a", { href: "tel:" + x.phone }, x.phone))),
-        el("td", {}, swLabels.needs[x.need] || x.need, el("div", { class: "note" }, "AI: " + (swLabels.ais[x.ai] || x.ai))),
+        el("td", {}, swLabels.needs[x.need] || x.need, offerInfo(x), el("div", { class: "note" }, "AI: " + (swLabels.ais[x.ai] || x.ai))),
         el("td", {}, x.note ? el("div", { class: "note", style: "white-space:pre-wrap" }, x.note) : null, note),
         el("td", {}, sel, x.sentAt ? el("div", { class: "note" }, "gửi " + dt(x.sentAt)) : null),
         el("td", { class: "num" }, send)
@@ -418,8 +431,8 @@ $("#swFilter").onchange = renderSoftware;
 $("#swAttended").onchange = renderSoftware;
 $("#swExport").onclick = () =>
   csv(
-    [["Ngày", "Họ tên", "Chức vụ", "Trường / đơn vị", "Khớp danh sách", "Khóa đã tham dự (tự khai)", "Email", "Điện thoại", "Nhu cầu", "Nguồn AI", "Ghi chú", "Trạng thái", "Ghi chú nội bộ"]].concat(
-      swItems.map((x) => [dt(x.updatedAt || x.ts), x.name, x.role, x.org, x.matchedSchool ? `${x.matchedSchool} (${x.matchedKhoa})` : "", (x.courses || []).map(COURSE_TXT).join("; "), x.email, x.phone, swLabels.needs[x.need] || x.need, swLabels.ais[x.ai] || x.ai, x.note, swLabels.statuses[x.status] || x.status, x.adminNote || ""])
+    [["Ngày", "Họ tên", "Chức vụ", "Trường / đơn vị", "Khớp danh sách", "Khóa đã tham dự (tự khai)", "Email", "Điện thoại", "Nhu cầu", "Khóa đăng ký 2027", "Số học viên", "Gói quà", "Giải pháp quan tâm", "Nguồn AI", "Ghi chú", "Trạng thái", "Ghi chú nội bộ"]].concat(
+      swItems.map((x) => [dt(x.updatedAt || x.ts), x.name, x.role, x.org, x.matchedSchool ? `${x.matchedSchool} (${x.matchedKhoa})` : "", (x.courses || []).map(COURSE_TXT).join("; "), x.email, x.phone, swLabels.needs[x.need] || x.need, (x.register || []).join(" "), x.students || "", x.need === "offer2027" || x.students ? offerTier(x) : "", (x.gifts || []).map((k) => swLabels.gifts?.[k] || k).join("; "), swLabels.ais[x.ai] || x.ai, x.note, swLabels.statuses[x.status] || x.status, x.adminNote || ""])
     ),
     `dang-ky-phan-mem-${new Date().toISOString().slice(0, 10)}.csv`
   );
