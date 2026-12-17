@@ -21,7 +21,7 @@ export const DEFAULTS = {
   publicCounter: true, // hiện "Hôm nay: … lượt truy cập · … câu hỏi" trên trang chat
   // Đăng ký nhận phần mềm Chatbot cho trường
   software: {
-    driveUrl: "https://drive.google.com/drive/folders/1PxiiTxGjkOHeeTcdhl1k4sjCbdACOEuV",
+    driveUrl: "https://drive.google.com/drive/folders/1SKm15S8vGNwSqz43LxrQD-83mTPAPv_O",
     mailSubject: "Phần mềm Chatbot AI hỏi đáp AIEDU365 cho {truong}",
     mailBody:
       "Kính gửi {ho_ten},\n\nCảm ơn Quý Thầy/Cô đã đăng ký nhận phần mềm Chatbot AI hỏi đáp của AIEDU365 cho {truong}.\n\nBộ cài đặt và hướng dẫn cài đặt (PDF, Word) tại thư mục:\n{link}\n\nCác bước chính:\n1. Tải AIEDU365-Chatbot-Setup-1.2.0.exe về máy chủ Windows 10/11 của trường và chạy (Windows có thể cảnh báo: chọn More info → Run anyway).\n2. Mở trang quản trị, tạo tài khoản quản trị, chọn nguồn AI (Gemini hoặc Local AI của trường).\n3. Tải tài liệu của trường lên (quy chế, thông báo tuyển sinh…) và gắn nút chat vào website trường.\n\nCần hỗ trợ cài đặt, Quý Thầy/Cô vui lòng liên hệ: Ông Nguyễn Hùng Cường 0944 455 086 · aiedu247@gmail.com.\n\nTrân trọng,\nBan tổ chức AIEDU365",
