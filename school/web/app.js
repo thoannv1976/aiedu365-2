@@ -452,6 +452,7 @@ function renderSide() {
   $("#docCard").hidden = !state.docs.length;
 
   const o = state.cfg.org;
+  $("#contactTitle").textContent = (s.contactTitle || "Liên hệ").trim();
   const c = $("#contacts");
   c.replaceChildren();
   for (const x of s.contacts || []) if (x.name) c.append(el("li", {}, `${x.name}: `, x.phone ? el("a", { href: "tel:" + String(x.phone).replace(/\s/g, "") }, x.phone) : ""));
@@ -459,6 +460,70 @@ function renderSide() {
   if (o.email) c.append(el("li", {}, "Email: ", el("a", { href: "mailto:" + o.email }, o.email)));
   if (o.website) c.append(el("li", {}, "Website: ", el("a", { href: o.website, target: "_blank", rel: "noopener" }, o.website.replace(/^https?:\/\//, ""))));
   if (o.address) c.append(el("li", { class: "muted" }, o.address));
+}
+
+// ---------------- chọn chatbot (bản Advanced, nhiều chatbot) ----------------
+const BOT_SHOW = 10; // số chatbot hiện sẵn; còn lại nằm trong danh sách "+ N chatbot khác"
+function botUrl(slug) {
+  const u = new URL(location.href);
+  if (slug === "main") u.searchParams.delete("bot");
+  else u.searchParams.set("bot", slug);
+  u.searchParams.delete("q");
+  return u.toString();
+}
+function botItem(b, cur) {
+  const on = b.slug === cur;
+  return el(
+    "li",
+    {},
+    el(
+      "a",
+      { class: "bot-item" + (on ? " on" : ""), href: botUrl(b.slug), title: b.tagline || b.name, ...(on ? { "aria-current": "page" } : {}) },
+      el("span", { class: "dot", style: `background:${/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : "var(--navy)"}` }),
+      el("span", { class: "bt" }, el("b", {}, b.name), b.tagline ? el("small", {}, b.tagline) : null),
+      on ? el("span", { class: "now" }, "đang xem") : null
+    )
+  );
+}
+function renderBotList(bots, cur, title) {
+  $("#botTitle").textContent = title;
+  const ul = $("#botList");
+  // chatbot đang xem luôn nằm trong phần hiện sẵn
+  let shown = bots.slice(0, BOT_SHOW);
+  if (bots.length > BOT_SHOW && !shown.some((b) => b.slug === cur)) shown = [...bots.slice(0, BOT_SHOW - 1), bots.find((b) => b.slug === cur)].filter(Boolean);
+  const rest = bots.filter((b) => !shown.includes(b));
+  ul.replaceChildren(...shown.map((b) => botItem(b, cur)));
+  if (rest.length) {
+    const list = el("ul", { class: "botlist" }, ...rest.map((b) => botItem(b, cur)));
+    const pop = el("div", { class: "bot-pop", hidden: true });
+    if (bots.length > 20) {
+      const q = el("input", { type: "search", placeholder: "Tìm chatbot…", "aria-label": "Tìm chatbot" });
+      const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+      q.oninput = () => {
+        const k = norm(q.value.trim());
+        [...list.children].forEach((li, i) => (li.hidden = !!k && !norm(rest[i].name + " " + rest[i].tagline).includes(k)));
+      };
+      pop.append(q);
+    }
+    pop.append(list);
+    const btn = el("button", { type: "button", class: "bot-more", "aria-expanded": "false" }, `+ ${rest.length} chatbot khác ▾`);
+    const wrap = el("li", { class: "bot-more-wrap" }, btn, pop);
+    const hover = matchMedia("(hover: hover)").matches;
+    const show = (v) => {
+      pop.hidden = !v;
+      btn.setAttribute("aria-expanded", String(v));
+      if (v && hover) pop.querySelector("input")?.focus({ preventScroll: true }); // điện thoại: không bật bàn phím
+    };
+    if (hover) {
+      wrap.onmouseenter = () => show(true);
+      wrap.onmouseleave = () => show(false);
+    }
+    btn.onclick = () => show(pop.hidden);
+    document.addEventListener("click", (e) => !wrap.contains(e.target) && show(false));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && show(false));
+    ul.append(wrap);
+  }
+  $("#botCard").hidden = false;
 }
 
 // ---------------- để lại thông tin ----------------
@@ -515,16 +580,14 @@ async function init() {
   }
   // nhiều chatbot: cho người hỏi chuyển sang chatbot của phòng/khoa khác
   if (cfg.bots?.length > 1) {
-    const sel = el("select", { id: "botSwitch", "aria-label": "Chọn chatbot" });
+    const title = (cfg.site.botsTitle || "Chọn chatbot tư vấn").trim();
+    const sel = el("select", { id: "botSwitch", "aria-label": title });
     for (const b of cfg.bots) sel.append(Object.assign(el("option", { value: b.slug }), { textContent: b.name, selected: b.slug === cfg.bot.slug }));
-    sel.onchange = () => {
-      const u = new URL(location.href);
-      if (sel.value === "main") u.searchParams.delete("bot");
-      else u.searchParams.set("bot", sel.value);
-      u.searchParams.delete("q");
-      location.href = u.toString();
-    };
-    $(".top-actions").prepend(sel);
+    sel.onchange = () => (location.href = botUrl(sel.value));
+    $(".top-actions").prepend(
+      el("label", { class: "bot-pick" }, el("span", { class: "bot-lbl hide-sm" }, title + ":"), el("span", { class: "bot-lbl show-sm" }, "Chọn chatbot:"), sel)
+    );
+    renderBotList(cfg.bots, cfg.bot.slug, title);
   }
   setSaving(cfg.saving, cfg.savingMessage);
   try {

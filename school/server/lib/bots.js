@@ -75,7 +75,13 @@ export function publicBots() {
   const rows = qa("SELECT slug, data FROM bots WHERE enabled=1 ORDER BY sort, id");
   if (!rows.length) return [];
   const c = getConfig();
-  return [{ slug: MAIN, name: c.bot.name }, ...rows.map((r) => ({ slug: r.slug, name: JSON.parse(r.data).name || r.slug }))];
+  return [
+    { slug: MAIN, name: c.bot.name, tagline: c.bot.tagline || "", color: c.org.color || "" },
+    ...rows.map((r) => {
+      const d = JSON.parse(r.data);
+      return { slug: r.slug, name: d.name || r.slug, tagline: d.tagline || "", color: d.color || c.org.color || "" };
+    }),
+  ];
 }
 
 export function createBot({ slug, name }) {

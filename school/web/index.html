@@ -6,7 +6,7 @@
 <title>Trợ lý hỏi đáp</title>
 <meta name="theme-color" content="#1F3864">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="app" id="app">
@@ -23,6 +23,10 @@
 
   <main class="layout">
     <aside class="panel left" id="panelLeft" aria-label="Câu hỏi">
+      <section class="card botcard" id="botCard" hidden>
+        <h2 id="botTitle">Chọn chatbot tư vấn</h2>
+        <ul id="botList" class="botlist"></ul>
+      </section>
       <section class="card">
         <h2>Câu hỏi thường gặp</h2>
         <div id="faq" class="faq"></div>
@@ -55,7 +59,7 @@
         <ul id="docs" class="doclist"></ul>
       </section>
       <section class="card contact">
-        <h2>Liên hệ</h2>
+        <h2 id="contactTitle">Liên hệ</h2>
         <ul id="contacts" class="contacts"></ul>
       </section>
       <p class="note muted small" id="counter" style="text-align:center" hidden></p>
@@ -86,6 +90,6 @@
   </form>
 </dialog>
 
-<script src="app.js?v=5" type="module"></script>
+<script src="app.js?v=8" type="module"></script>
 </body>
 </html>

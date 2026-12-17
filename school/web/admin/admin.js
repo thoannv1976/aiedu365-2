@@ -543,6 +543,7 @@ const LABELS = {
   org: "Nhà trường", name: "Tên", shortName: "Tên viết tắt", logoText: "Chữ trên logo (≤ 4 ký tự)", color: "Màu chủ đạo (#RRGGBB)", website: "Website", hotline: "Điện thoại", email: "Email", address: "Địa chỉ",
   bot: "Chatbot", tagline: "Dòng giới thiệu", welcome: "Lời chào", scope: "Phạm vi trả lời", audience: "Người hỏi là", addressing: "Cách gọi người hỏi (bạn, anh/chị, Quý Thầy/Cô…)", extraInstructions: "Ghi chú riêng cho chatbot",
   site: "Trang chat", starters: "Câu hỏi gợi ý khi mở trang", faq: "Câu hỏi thường gặp", group: "Tên nhóm", items: "Câu hỏi", notices: "Thông báo", tag: "Nhãn", title: "Tiêu đề", text: "Nội dung", ask: "Câu hỏi gửi chatbot khi bấm", contacts: "Người liên hệ", phone: "Điện thoại", showDocuments: "Hiện danh sách tài liệu", publicCounter: "Hiện bộ đếm lượt truy cập, câu hỏi trong ngày trên trang chat", leadForm: "Hiện nút để lại thông tin",
+  botsTitle: "Tiêu đề khối chọn chatbot (bản Advanced, khi có nhiều chatbot)", contactTitle: "Tiêu đề thẻ liên hệ",
 };
 const TEMPLATES = { notices: { tag: "", title: "", text: "", ask: "" }, contacts: { name: "", phone: "" }, faq: { group: "", items: [""] }, majors: { code: "", name: "", quota: "" }, routing: { major: "", to: "" } };
 Object.assign(LABELS, {

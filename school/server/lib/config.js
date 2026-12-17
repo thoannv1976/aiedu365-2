@@ -52,6 +52,8 @@ export const DEFAULT_CONFIG = {
     contacts: [],
     showDocuments: true,
     publicCounter: true, // hiện "Hôm nay: … lượt truy cập · … câu hỏi" trên trang chat
+    botsTitle: "Chọn chatbot tư vấn", // tiêu đề khối chọn chatbot (bản Advanced, khi có nhiều chatbot)
+    contactTitle: "Liên hệ", // tiêu đề thẻ liên hệ
   },
   leadForm: true,
   server: { port: 8787 },
