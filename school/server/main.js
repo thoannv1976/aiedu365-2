@@ -8,7 +8,7 @@ import { q1, qa, run, DATA_DIR, vnDate } from "./lib/db.js";
 import { getConfig, saveConfig, publicAdminConfig } from "./lib/config.js";
 import * as A from "./lib/auth.js";
 import { listModels, testChat, embedTarget, embedKey } from "./lib/providers.js";
-import { loadIndex, index, listDocuments, publicDocuments, addDocument, updateDocument, deleteDocument, documentFile, documentText, reindexAll } from "./lib/docs.js";
+import { loadIndex, index, listDocuments, publicDocuments, addDocument, updateDocument, deleteDocument, documentFile, documentText, reindexAll, resumeEmbedding } from "./lib/docs.js";
 import { handleChat, recentQuestions, saveFeedback, saveLead, savingState, monthUsage, checkRate, hash } from "./lib/chat.js";
 import { makeBackup, restoreBackup } from "./lib/backup.js";
 import { limits, licenseInfo, activateLicense, removeLicense, FEATURES } from "./lib/license.js";
@@ -17,7 +17,7 @@ import * as ADM from "./lib/admissions.js";
 import { mailStatus, sendTest, retryFailed, processQueue } from "./lib/mail.js";
 import { listBots, resolveBot, botView, publicBots, createBot, updateBot, deleteBot, MAIN } from "./lib/bots.js";
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.3.1";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
@@ -72,6 +72,11 @@ function wake() {
     console.error("tick", e.message);
   }
   processQueue().catch((e) => console.error("mail", e.message));
+  try {
+    resumeEmbedding();
+  } catch (e) {
+    console.error("embed resume", e.message);
+  }
 }
 const isBotUA = (ua) => /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(String(ua || ""));
 function counter() {

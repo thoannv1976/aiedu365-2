@@ -232,25 +232,67 @@ export async function addDocument({ fileName, buf, title, category = "", isPubli
   return { id, title, chunks: parts.length, chars: md.length };
 }
 
-/** Nhúng vector cho các đoạn của 1 tài liệu (chạy nền). */
-export async function embedDocument(id) {
+// Các lần tạo vector chạy lần lượt (không gửi dồn cùng lúc khi tải nhiều tài liệu).
+let embedChain = Promise.resolve();
+// Tài liệu làm dở đánh dấu embed_model = "partial:<model>"; tìm kiếm chỉ dùng vector khi embed_model đúng bằng model hiện tại.
+const PARTIAL = "partial:";
+
+/** Nhúng vector cho các đoạn của 1 tài liệu (chạy nền, xếp hàng). Làm tiếp phần còn thiếu nếu lần trước bị dừng giữa chừng. */
+export function embedDocument(id) {
+  const p = embedChain.then(() => embedOne(id));
+  embedChain = p.catch(() => {});
+  return p;
+}
+
+async function embedOne(id) {
   const target = embedTarget();
   const key = embedKey(target);
-  const rows = qa("SELECT c.id, c.section, c.text, d.title FROM chunks c JOIN documents d ON d.id=c.doc_id WHERE c.doc_id=? ORDER BY c.idx", id);
+  const doc = q1("SELECT embed_model FROM documents WHERE id=?", id);
+  if (!doc) return 0;
+  if (target && doc.embed_model !== PARTIAL + key) run("UPDATE chunks SET vec=NULL WHERE doc_id=?", id);
+  const rows = qa("SELECT c.id, c.section, c.text, d.title FROM chunks c JOIN documents d ON d.id=c.doc_id WHERE c.doc_id=? AND c.vec IS NULL ORDER BY c.idx", id);
   let tokens = 0;
   try {
-    if (target) {
-      const { vecs, tokens: t } = await embedTexts(rows.map((r) => `${r.title}${r.section ? " › " + r.section : ""}\n${r.text}`), "doc", target);
-      tokens = t;
-      tx(() => rows.forEach((r, i) => run("UPDATE chunks SET vec=? WHERE id=?", pack(vecs[i]), r.id)));
+    if (target && rows.length) {
+      run("UPDATE documents SET embed_model=? WHERE id=?", PARTIAL + key, id);
+      const r = await embedTexts(rows.map((r) => `${r.title}${r.section ? " › " + r.section : ""}\n${r.text}`), "doc", target, {
+        onBatch: (start, vecs) => tx(() => vecs.forEach((v, j) => run("UPDATE chunks SET vec=? WHERE id=?", pack(v), rows[start + j].id))),
+      });
+      tokens = r.tokens;
     }
     run("UPDATE documents SET status='ready', error=NULL, embed_model=?, updated_at=? WHERE id=?", key || null, nowIso(), id);
   } catch (e) {
-    // vẫn dùng được bằng tìm kiếm từ khóa
-    run("UPDATE documents SET status='ready', error=?, embed_model=NULL, updated_at=? WHERE id=?", "Chưa tạo được vector (" + e.message.slice(0, 200) + "). Tài liệu vẫn dùng được, tìm theo từ khóa.", nowIso(), id);
+    // vẫn dùng được bằng tìm kiếm từ khóa; phần vector đã làm được giữ lại để làm tiếp
+    const total = q1("SELECT COUNT(*) AS n FROM chunks WHERE doc_id=?", id).n;
+    const done = total - q1("SELECT COUNT(*) AS n FROM chunks WHERE doc_id=? AND vec IS NULL", id).n;
+    const why =
+      e.status === 429
+        ? (e.daily ? "Khóa AI đã hết lượt tạo vector trong ngày" : "Nguồn AI đang giới hạn số lượt (thường gặp với khóa miễn phí)") +
+          `. Đã xong ${done}/${total} đoạn, hệ thống tự làm tiếp sau.`
+        : "Chưa tạo được vector (" + e.message.slice(0, 200) + ").";
+    run("UPDATE documents SET status='ready', error=?, embed_model=?, updated_at=? WHERE id=?", why + " Tài liệu vẫn dùng được, tìm theo từ khóa.", target ? PARTIAL + key : null, nowIso(), id);
   }
   loadIndex();
   return tokens;
+}
+
+/**
+ * Gọi định kỳ (mỗi phút / mỗi lần Cron đánh thức): làm tiếp vector cho 1 tài liệu còn thiếu.
+ * Chờ 3 phút sau lần thử trước; hết lượt trong ngày thì chờ 1 giờ; lỗi khác (sai khóa…) thì 30 phút.
+ */
+let resumeBusy = false;
+export function resumeEmbedding() {
+  const target = embedTarget();
+  if (resumeBusy || !target) return;
+  const d = q1(
+    "SELECT id, error, updated_at FROM documents WHERE status='ready' AND enabled=1 AND error IS NOT NULL AND (embed_model IS NULL OR embed_model=?) ORDER BY updated_at LIMIT 1",
+    PARTIAL + embedKey(target),
+  );
+  if (!d) return;
+  const wait = /trong ngày/.test(d.error) ? 60 : /giới hạn số lượt/.test(d.error) ? 3 : 30;
+  if (Date.now() - Date.parse(d.updated_at) < wait * 60_000) return;
+  resumeBusy = true;
+  embedDocument(d.id).finally(() => (resumeBusy = false));
 }
 
 /** Nhúng lại toàn bộ (sau khi đổi nguồn AI / model nhúng). */

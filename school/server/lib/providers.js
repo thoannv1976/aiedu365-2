@@ -43,6 +43,12 @@ async function httpError(r, who) {
   } catch {}
   const e = new Error(`${who} báo lỗi ${r.status}: ${msg}`);
   e.status = r.status;
+  if (r.status === 429) {
+    // Gemini ghi thời gian chờ trong details.retryDelay; "PerDay" = hết lượt trong ngày
+    e.daily = /PerDay/i.test(t);
+    const m = t.match(/"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/);
+    e.retryAfter = m ? Number(m[1]) : Number(r.headers.get("retry-after")) || 0;
+  }
   return e;
 }
 
@@ -249,14 +255,33 @@ const norm = (v) => {
 };
 
 /** Nhúng nhiều đoạn. Trả về { vecs: Float32Array[], tokens }. */
-export async function embedTexts(texts, task = "doc", target = embedTarget()) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Gọi lại khi nguồn AI báo 429 (quá số lượt/phút), chờ theo gợi ý của máy chủ; hết lượt trong ngày thì dừng ngay. */
+async function withRetry(fn, tries = 4) {
+  for (let n = 1; ; n++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e.status !== 429 || e.daily || n >= tries) throw e;
+      await sleep(Math.min(Math.max(e.retryAfter || 15 * n, 5), 65) * 1000);
+    }
+  }
+}
+
+/**
+ * Tạo vector cho nhiều đoạn văn. opts.onBatch(start, vecs) được gọi sau mỗi lô để lưu dần
+ * (khóa miễn phí hay bị giới hạn lượt: phần đã làm không bị mất, lần sau làm tiếp).
+ */
+export async function embedTexts(texts, task = "doc", target = embedTarget(), opts = {}) {
   if (!target) return { vecs: texts.map(() => null), tokens: 0 };
   const ai = getConfig().ai;
   if (target.provider === "gemini") {
     const vecs = [];
     let tokens = 0;
-    for (let i = 0; i < texts.length; i += 100) {
-      const batch = texts.slice(i, i + 100);
+    for (let i = 0; i < texts.length; i += 50) {
+      const batch = texts.slice(i, i + 50);
+      const out = await withRetry(async () => {
       const r = await fetch(`${GEMINI}/models/${target.model}:batchEmbedContents`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": ai.gemini.apiKey },
@@ -270,9 +295,11 @@ export async function embedTexts(texts, task = "doc", target = embedTarget()) {
         }),
       });
       if (!r.ok) throw await httpError(r, "Gemini (nhúng)");
-      const d = await r.json();
-      for (const e of d.embeddings) vecs.push(norm(e.values));
+      return (await r.json()).embeddings.map((e) => norm(e.values));
+      });
+      vecs.push(...out);
       tokens += batch.reduce((s, t) => s + Math.ceil(t.length / 3), 0);
+      opts.onBatch?.(i, out);
     }
     return { vecs, tokens };
   }
@@ -290,8 +317,10 @@ export async function embedTexts(texts, task = "doc", target = embedTarget()) {
     if (!r.ok) throw await httpError(r, target.provider === "openai" ? "OpenAI (nhúng)" : "Local AI (nhúng)");
     const d = await r.json();
     const sorted = (d.data || []).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-    for (const e of sorted) vecs.push(norm(e.embedding));
+    const out = sorted.map((e) => norm(e.embedding));
+    vecs.push(...out);
     tokens += d.usage?.prompt_tokens || batch.reduce((s, t) => s + Math.ceil(t.length / 3), 0);
+    opts.onBatch?.(i, out);
   }
   return { vecs, tokens };
 }
