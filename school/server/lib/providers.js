@@ -113,22 +113,30 @@ export async function chatStream({ system, messages, onText, signal }) {
 async function geminiChat(c, system, messages, onText, signal) {
   if (!c.apiKey) throw new Error("Chưa nhập khóa API Gemini");
   const model = c.model || "gemini-3-flash-preview";
-  const r = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": c.apiKey },
-    signal,
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system.stable + "\n\n" + system.dynamic }] },
-      contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: 2048 },
-    }),
-  });
+  // Mức "suy nghĩ" thấp: phần suy nghĩ tính vào giới hạn token đầu ra, để mặc định (cao) thì câu trả lời
+  // có thể bị cụt và chữ đầu tiên hiện chậm. Gemini 3: thinkingLevel; Gemini 2.5: thinkingBudget.
+  const think = /gemini-3/i.test(model) ? { thinkingLevel: "low" } : /gemini-2\.5-pro/i.test(model) ? { thinkingBudget: 1024 } : /gemini-2\.5/i.test(model) ? { thinkingBudget: 0 } : null;
+  const post = (withThink) =>
+    fetch(`${GEMINI}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": c.apiKey },
+      signal,
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system.stable + "\n\n" + system.dynamic }] },
+        contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 8192, ...(withThink && think ? { thinkingConfig: think } : {}) },
+      }),
+    });
+  let r = await post(true);
+  if (r.status === 400 && think) r = await post(false); // model không nhận tham số suy nghĩ
   if (!r.ok || !r.body) throw await httpError(r, "Gemini");
   let text = "";
+  let finish = "";
   const usage = { in: 0, out: 0 };
   await readSSE(
     r.body,
     (d) => {
+      if (d.candidates?.[0]?.finishReason) finish = d.candidates[0].finishReason;
       if (d.usageMetadata) {
         usage.in = d.usageMetadata.promptTokenCount || usage.in;
         usage.out = (d.usageMetadata.candidatesTokenCount || 0) + (d.usageMetadata.thoughtsTokenCount || 0) || usage.out;
@@ -141,7 +149,8 @@ async function geminiChat(c, system, messages, onText, signal) {
     },
     signal
   );
-  return { text, usage, provider: "gemini", model };
+  const stop = finish === "MAX_TOKENS" ? "length" : finish && finish !== "STOP" && finish !== "FINISH_REASON_UNSPECIFIED" ? "blocked" : null;
+  return { text, usage, provider: "gemini", model, stop };
 }
 
 async function openaiChat(c, system, messages, onText, signal) {
@@ -167,6 +176,7 @@ async function openaiChat(c, system, messages, onText, signal) {
   if (noThink && r.status === 400) r = await post({}); // máy chủ không nhận tham số này
   if (!r.ok || !r.body) throw await httpError(r, c.who);
   let text = "";
+  let finish = "";
   const usage = { in: 0, out: 0 };
   const emit = thinkFilter((t) => {
     text += t;
@@ -179,12 +189,14 @@ async function openaiChat(c, system, messages, onText, signal) {
         usage.in = d.usage.prompt_tokens || usage.in;
         usage.out = d.usage.completion_tokens || usage.out;
       }
+      if (d.choices?.[0]?.finish_reason) finish = d.choices[0].finish_reason;
       const t = d.choices?.[0]?.delta?.content;
       if (typeof t === "string" && t) emit(t);
     },
     signal
   );
-  return { text, usage, provider: c.who === "Local AI" ? "local" : "openai", model: c.model };
+  const stop = finish === "length" ? "length" : finish === "content_filter" ? "blocked" : null;
+  return { text, usage, provider: c.who === "Local AI" ? "local" : "openai", model: c.model, stop };
 }
 
 async function claudeChat(c, system, messages, onText, signal) {
@@ -225,6 +237,7 @@ async function claudeChat(c, system, messages, onText, signal) {
     usage: { in: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + Math.round((u.cache_read_input_tokens || 0) * 0.1), out: u.output_tokens || 0 },
     provider: "anthropic",
     model: final.model || model,
+    stop: final.stop_reason === "max_tokens" ? "length" : final.stop_reason === "refusal" && text !== "Xin lỗi, tôi không thể trả lời câu hỏi này." ? "blocked" : null,
   };
 }
 

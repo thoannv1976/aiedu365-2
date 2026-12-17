@@ -144,6 +144,15 @@ export async function handleChat({ body, ip, send, signal }) {
   const system = { stable: stablePrompt(botView(bot), docBot), dynamic: dynamicPrompt(found.chunks) };
   let r = await chatStream({ system, messages, onText: (t) => send("delta", { t }), signal });
   if (!r.text.trim() && !signal?.aborted) r = await chatStream({ system, messages, onText: (t) => send("delta", { t }), signal });
+  // câu trả lời bị ngắt giữa chừng (quá dài / nguồn AI tự dừng): báo cho người hỏi thay vì để câu cụt
+  if (r.stop && r.text.trim() && !signal?.aborted) {
+    const note =
+      r.stop === "length"
+        ? "\n\n_(Câu trả lời dài nên bị ngắt tại đây. Bạn có thể hỏi tiếp, ví dụ \"Trình bày tiếp phần còn lại\", hoặc hỏi cụ thể từng mục.)_"
+        : "\n\n_(Câu trả lời bị dừng giữa chừng. Bạn vui lòng hỏi lại hoặc hỏi cụ thể hơn.)_";
+    r.text += note;
+    send("delta", { t: note });
+  }
 
   const usage = { in: r.usage.in, out: r.usage.out, embed: found.embedTokens };
   const cost = costVnd(r.provider, usage);

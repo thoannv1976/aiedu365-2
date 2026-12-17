@@ -17,7 +17,7 @@ import * as ADM from "./lib/admissions.js";
 import { mailStatus, sendTest, retryFailed, processQueue } from "./lib/mail.js";
 import { listBots, resolveBot, botView, publicBots, createBot, updateBot, deleteBot, MAIN } from "./lib/bots.js";
 
-export const VERSION = "1.3.2";
+export const VERSION = "1.3.3";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
