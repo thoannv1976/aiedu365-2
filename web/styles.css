@@ -204,3 +204,32 @@ dialog::backdrop { background: rgba(15, 23, 42, .45); }
 .lead-courses { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; max-height: 160px; overflow-y: auto; margin-bottom: 10px; }
 .lead-courses label { flex-direction: row; align-items: flex-start; gap: 6px; font-weight: 400; font-size: 13px; }
 @media (max-width: 640px) { .lead-grid, .lead-courses { grid-template-columns: 1fr; } }
+
+/* tặng phần mềm chatbot */
+.sw-card { border: 1px solid #f3d49a; background: linear-gradient(170deg, #fffaf0 0%, #fff 70%); }
+.sw-card p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.5; }
+.sw-card ul { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink-2, #34445f); }
+.sw-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn.sm { padding: 6px 10px; font-size: 13px; }
+.site-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 6px 8px; font-size: 12.5px; color: var(--muted); }
+.site-foot b { color: var(--navy); }
+.admin-link { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.admin-link:hover { color: var(--navy); text-decoration: underline; }
+.embedded .admin-link { display: none; }
+.sw-invite { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: #fff8ec !important; border-color: #f0d9a8 !important; }
+.sw-form h3 { margin: 0 0 4px; font-size: 16px; color: var(--navy); }
+.sw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 10px 0; }
+.sw-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2, #34445f); }
+.sw-form input:not([type=checkbox]):not([type=radio]), .sw-form select, .sw-form textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; }
+.sw-courses { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 10px; font-size: 13px; }
+.sw-courses label { flex-direction: row !important; align-items: center; gap: 4px; }
+.sw-radio { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin-bottom: 8px; }
+.sw-radio label { flex-direction: row !important; align-items: center; gap: 5px; }
+.sw-form .lbl { font-size: 13px; color: var(--ink-2, #34445f); margin-top: 4px; }
+.sw-form .consent { flex-direction: row; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-size: 12.5px; line-height: 1.45; }
+.sw-form .consent input { margin-top: 3px; flex: none; }
+.sw-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.sw-msg { color: #b3261e; min-height: 1em; margin: 4px 0; font-size: 13px; }
+.sw-actions-row { display: flex; justify-content: flex-end; gap: 8px; }
+.sw-done { margin: 0; font-weight: 600; color: #1a7f4b; }
+@media (max-width: 640px) { .sw-grid { grid-template-columns: 1fr; } }

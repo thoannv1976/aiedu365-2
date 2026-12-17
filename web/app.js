@@ -236,6 +236,7 @@ async function ask(q) {
     let ev = "message";
     let qid = null;
     let saving = null;
+    let software = false;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -253,6 +254,7 @@ async function ask(q) {
             if (box.scrollHeight - box.scrollTop - box.clientHeight < 160) scrollDown();
           } else if (ev === "done") qid = d.qid;
           else if (ev === "saving") saving = d.message;
+          else if (ev === "software") software = true;
           else if (ev === "error") throw new Error(d.error);
         }
       }
@@ -270,7 +272,9 @@ async function ask(q) {
     renderBot(bubble, raw, true, qid);
     state.history.push({ role: "assistant", content: splitAnswer(raw).text });
     saveHist();
+    if (software && !box.querySelector(".sw-card-msg form")) wrap.after(softwareInvite());
     setTimeout(loadRecent, 1500);
+    setTimeout(loadCounter, 2500);
   } catch (e) {
     if (e.name === "AbortError") {
       if (raw) {
@@ -471,6 +475,106 @@ $("#leadForm").addEventListener("submit", async (e) => {
   }
 });
 
+// ---------------- đăng ký nhận phần mềm Chatbot ----------------
+const botWrap = (...kids) => el("div", { class: "msg bot" }, el("div", { class: "avatar" }, "AI"), ...kids);
+function softwareInvite() {
+  return botWrap(el("div", { class: "bubble sw-invite" }, el("p", {}, "🎁 Trường của Quý Thầy/Cô đã tham dự khóa tập huấn của AIEDU365? Đăng ký để nhận miễn phí bộ cài Chatbot AI và hướng dẫn cài đặt."), el("button", { class: "btn primary", type: "button", onclick: () => openSoftware() }, "Đăng ký nhận phần mềm")));
+}
+function openSoftware() {
+  switchTab("chat");
+  $("#welcome")?.remove();
+  const reveal = (n) => box.scrollTo({ top: box.scrollTop + n.getBoundingClientRect().top - box.getBoundingClientRect().top - 8, behavior: "smooth" });
+  const open = box.querySelector(".sw-card-msg form");
+  if (open) return reveal(open);
+  const inp = (name, attrs = {}) => el("input", { name, ...attrs });
+  const lab = (text, input) => el("label", {}, text, input);
+  const past = state.courses.filter((c) => c.status === "past").map((c) => c.code);
+  const courseBox = el("div", { class: "sw-courses" }, ...[...past, "khac"].map((c) => el("label", {}, el("input", { type: "checkbox", name: "courses", value: c }), c === "khac" ? "Khóa khác (K1 – K20)" : c)), el("label", {}, el("input", { type: "checkbox", name: "courses", value: "none" }), "Chưa tham dự"));
+  const radio = (name, opts, def) => el("div", { class: "sw-radio" }, ...opts.map(([v, t]) => el("label", {}, el("input", Object.assign({ type: "radio", name, value: v }, v === def ? { checked: "" } : {})), t)));
+  const f = el(
+    "form",
+    { class: "sw-form", novalidate: "" },
+    el("h3", {}, "Đăng ký nhận phần mềm Chatbot AI cho trường"),
+    el("p", { class: "muted small" }, "Ban tổ chức xác nhận rồi gửi bộ cài đặt và hướng dẫn cài đặt qua email của Quý Thầy/Cô."),
+    el("div", { class: "sw-grid" },
+      lab("Họ và tên *", inp("name", { maxlength: "100", autocomplete: "name" })),
+      lab("Chức vụ", inp("role", { maxlength: "100", placeholder: "vd. Trưởng phòng CNTT" })),
+      lab("Trường / đơn vị *", inp("org", { maxlength: "200", autocomplete: "organization", placeholder: "vd. Trường Đại học …" })),
+      lab("Email nhận phần mềm *", inp("email", { type: "email", maxlength: "120", autocomplete: "email" })),
+      lab("Số điện thoại *", inp("phone", { maxlength: "20", inputmode: "tel", autocomplete: "tel" }))
+    ),
+    el("div", { class: "lbl" }, "Trường đã cử học viên tham dự khóa nào?"),
+    courseBox,
+    el("div", { class: "lbl" }, "Nhu cầu"),
+    radio("need", [["free", "Nhận bản miễn phí"], ["advanced", "Tư vấn bản Advanced (nhiều chatbot, tuyển sinh)"]], "free"),
+    el("div", { class: "lbl" }, "Nguồn AI dự kiến"),
+    radio("ai", [["gemini", "Gemini"], ["local", "Local AI của trường"], ["other", "Claude / OpenAI"], ["unknown", "Chưa rõ"]], "unknown"),
+    el("label", {}, "Ghi chú", el("textarea", { name: "note", rows: "2", maxlength: "1000", placeholder: "Máy chủ dự kiến, thời gian muốn cài, cần hỗ trợ gì…" })),
+    el("input", { name: "website", tabindex: "-1", autocomplete: "off", class: "hp", "aria-hidden": "true" }),
+    el("label", { class: "consent" }, el("input", { type: "checkbox", name: "consent" }), el("span", {}, "Tôi đồng ý để AIEDU365 lưu và sử dụng thông tin trên để gửi phần mềm, hướng dẫn cài đặt và liên hệ hỗ trợ (theo Nghị định 13/2023/NĐ-CP). Thông tin không cung cấp cho bên thứ ba.")),
+    el("p", { class: "sw-msg", role: "alert" }),
+    el("div", { class: "sw-actions-row" }, el("button", { class: "btn ghost", type: "button", onclick: () => card.remove() }, "Đóng"), el("button", { class: "btn primary", type: "submit" }, "Gửi đăng ký"))
+  );
+  const none = courseBox.querySelector("input[value=none]");
+  courseBox.addEventListener("change", (e) => {
+    if (e.target === none && none.checked) courseBox.querySelectorAll("input").forEach((i) => i !== none && (i.checked = false));
+    else if (e.target !== none && e.target.checked) none.checked = false;
+  });
+  const card = el("div", { class: "msg bot sw-card-msg" }, el("div", { class: "avatar" }, "AI"), el("div", { class: "bubble" }, f));
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    const data = Object.fromEntries(fd);
+    data.courses = fd.getAll("courses");
+    data.consent = !!fd.get("consent");
+    Object.assign(data, { uid: state.uid, page: document.referrer || location.href });
+    const m = f.querySelector(".sw-msg");
+    const btn = f.querySelector("button[type=submit]");
+    btn.disabled = true;
+    m.textContent = "Đang gửi…";
+    try {
+      const r = await fetch(`${API}/software-request`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Chưa gửi được, Quý Thầy/Cô vui lòng thử lại.");
+      f.replaceWith(el("p", { class: "sw-done" }, d.duplicate ? "✅ Đã cập nhật đăng ký của Quý Thầy/Cô. Ban tổ chức sẽ gửi phần mềm qua email sau khi xác nhận." : "✅ Đã nhận đăng ký. Ban tổ chức sẽ xác nhận và gửi bộ cài đặt, hướng dẫn cài đặt qua email trong 1–2 ngày làm việc. Trân trọng cảm ơn!"));
+    } catch (err) {
+      m.textContent = "⚠ " + err.message;
+      btn.disabled = false;
+    }
+  };
+  box.append(card);
+  reveal(card);
+  f.querySelector("input[name=name]").focus({ preventScroll: true });
+}
+$("#btnSoftware").addEventListener("click", () => openSoftware());
+
+// ---------------- đếm lượt truy cập ----------------
+function showCounter(c) {
+  const n = $("#counter");
+  if (!c || c.hidden || c.views == null) return (n.hidden = true);
+  const f = (x) => new Intl.NumberFormat("vi-VN").format(x || 0);
+  n.hidden = false;
+  n.replaceChildren("Hôm nay: ", el("b", {}, f(c.views)), " lượt truy cập · ", el("b", {}, f(c.questions)), " câu hỏi");
+}
+async function loadCounter() {
+  try {
+    showCounter(await (await fetch(`${API}/counter`)).json());
+  } catch {}
+}
+async function trackVisit() {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  const first = localStorage.getItem("aiedu_vday") !== today;
+  localStorage.setItem("aiedu_vday", today);
+  let src = "direct";
+  if (params.get("embed") === "1") src = "widget";
+  else if (/(^|\.)aiedu365\.com$/.test((() => { try { return new URL(document.referrer).hostname; } catch { return ""; } })())) src = "aiedu365";
+  else if (document.referrer && !document.referrer.startsWith(location.origin)) src = "other";
+  try {
+    const r = await fetch(`${API}/visit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ first, src }) });
+    showCounter(await r.json());
+  } catch {}
+}
+
 function setSaving(on, message) {
   const b = $("#savingBanner");
   b.hidden = !on;
@@ -508,5 +612,7 @@ async function init() {
   if (q) ask(q);
   loadRecent();
   setInterval(loadRecent, 60_000);
+  trackVisit();
+  setInterval(loadCounter, 60_000);
 }
 init();

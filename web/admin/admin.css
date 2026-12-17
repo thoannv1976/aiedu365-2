@@ -127,3 +127,10 @@ a { color: var(--navy-2); }
   .grid2, .grid3 { grid-template-columns: 1fr; }
   .main { padding: 14px; }
 }
+
+/* biểu mẫu dọc (mẫu email gửi phần mềm) */
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; }
+.stack input, .stack textarea { border: 1px solid #cfd8e8; border-radius: 8px; padding: 8px 10px; font: inherit; font-weight: 400; width: 100%; box-sizing: border-box; }
+.stack textarea { min-height: 220px; line-height: 1.45; }
+.row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }

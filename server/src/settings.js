@@ -18,6 +18,14 @@ export const DEFAULTS = {
   admins: ["mbasim.ferris@gmail.com"],
   extraInstructions: "",
   leadForm: true,
+  publicCounter: true, // hiện "Hôm nay: … lượt truy cập · … câu hỏi" trên trang chat
+  // Đăng ký nhận phần mềm Chatbot cho trường
+  software: {
+    driveUrl: "https://drive.google.com/drive/folders/1PxiiTxGjkOHeeTcdhl1k4sjCbdACOEuV",
+    mailSubject: "Phần mềm Chatbot AI hỏi đáp AIEDU365 cho {truong}",
+    mailBody:
+      "Kính gửi {ho_ten},\n\nCảm ơn Quý Thầy/Cô đã đăng ký nhận phần mềm Chatbot AI hỏi đáp của AIEDU365 cho {truong}.\n\nBộ cài đặt và hướng dẫn cài đặt (PDF, Word) tại thư mục:\n{link}\n\nCác bước chính:\n1. Tải AIEDU365-Chatbot-Setup-1.2.0.exe về máy chủ Windows 10/11 của trường và chạy (Windows có thể cảnh báo: chọn More info → Run anyway).\n2. Mở trang quản trị, tạo tài khoản quản trị, chọn nguồn AI (Gemini hoặc Local AI của trường).\n3. Tải tài liệu của trường lên (quy chế, thông báo tuyển sinh…) và gắn nút chat vào website trường.\n\nCần hỗ trợ cài đặt, Quý Thầy/Cô vui lòng liên hệ: Ông Nguyễn Hùng Cường 0944 455 086 · aiedu247@gmail.com.\n\nTrân trọng,\nBan tổ chức AIEDU365",
+  },
 };
 
 let cache = { at: 0, value: structuredClone(DEFAULTS) };
@@ -72,6 +80,12 @@ export async function saveSettings(input) {
     admins: admins.length ? admins : cur.admins, // không cho xóa hết admin
     extraInstructions: typeof input.extraInstructions === "string" ? input.extraInstructions.slice(0, 3000) : cur.extraInstructions,
     leadForm: typeof input.leadForm === "boolean" ? input.leadForm : cur.leadForm,
+    publicCounter: typeof input.publicCounter === "boolean" ? input.publicCounter : cur.publicCounter,
+    software: {
+      driveUrl: typeof input.software?.driveUrl === "string" ? input.software.driveUrl.trim().slice(0, 500) : cur.software.driveUrl,
+      mailSubject: typeof input.software?.mailSubject === "string" ? input.software.mailSubject.slice(0, 300) : cur.software.mailSubject,
+      mailBody: typeof input.software?.mailBody === "string" ? input.software.mailBody.slice(0, 5000) : cur.software.mailBody,
+    },
   };
   if (db) await db.doc("config/settings").set(next);
   cache = { at: Date.now(), value: merge(DEFAULTS, next) };

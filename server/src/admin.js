@@ -4,6 +4,8 @@ import { getSettings, saveSettings } from "./settings.js";
 import { monthUsage, savingState } from "./usage.js";
 import { listQuestions, updateQuestion, listLeads, updateLead } from "./store.js";
 import { kb, adminCourses, ingestLetter, updateCourse, deleteCourse } from "./kb.js";
+import { visitsDaily } from "./visits.js";
+import { listSoftwareRequests, updateSoftwareRequest, deleteSoftwareRequest, countNewSoftware, SR_LABELS } from "./software.js";
 
 const BOOT_ADMINS = (process.env.ADMIN_EMAILS || "mbasim.ferris@gmail.com").split(",").map((s) => s.trim().toLowerCase());
 
@@ -29,11 +31,13 @@ async function stats(days = 30) {
   const s = await getSettings();
   const month = await monthUsage();
   const saving = await savingState();
-  const out = { month: vnMonth(), monthUsage: month, settings: { monthlyCapVnd: s.monthlyCapVnd, warnPct: s.warnPct }, saving, daily: [], courses: {}, hours: Array(24).fill(0), pages: {}, totals: {} };
-  if (!db) return out;
+  const out = { month: vnMonth(), monthUsage: month, settings: { monthlyCapVnd: s.monthlyCapVnd, warnPct: s.warnPct }, saving, daily: [], visits: [], courses: {}, hours: Array(24).fill(0), pages: {}, totals: {} };
   const today = new Date();
   const keys = [];
   for (let i = days - 1; i >= 0; i--) keys.push(vnDate(new Date(today.getTime() - i * 86400000)));
+  out.visits = await visitsDaily(keys);
+  out.totals.softwareNew = await countNewSoftware();
+  if (!db) return out;
   const refs = keys.map((k) => db.doc(`usage_day/${k}`));
   const snaps = await db.getAll(...refs);
   out.daily = snaps.map((sn, i) => ({ date: keys[i], ...(sn.exists ? sn.data() : {}), updatedAt: undefined }));
@@ -57,7 +61,7 @@ async function stats(days = 30) {
     ms += x.ms || 0;
   }
   const leadsNew = await db.collection("leads").where("status", "==", "new").count().get();
-  out.totals = { sample: qs.size, unanswered, up, down, avgMs: qs.size ? Math.round(ms / qs.size) : 0, leadsNew: leadsNew.data().count };
+  out.totals = { ...out.totals, sample: qs.size, unanswered, up, down, avgMs: qs.size ? Math.round(ms / qs.size) : 0, leadsNew: leadsNew.data().count };
   return out;
 }
 
@@ -113,6 +117,11 @@ export async function handleAdmin(req, res, url, { json, readBody }) {
     if (p === "/leads" && M === "GET") return json(res, 200, { items: await listLeads() }), true;
     m = p.match(/^\/leads\/([A-Za-z0-9]+)$/);
     if (m && M === "PATCH") return await updateLead(m[1], await readBody(req)), json(res, 200, { ok: true }), true;
+
+    if (p === "/software" && M === "GET") return json(res, 200, { items: await listSoftwareRequests(), labels: SR_LABELS }), true;
+    m = p.match(/^\/software\/(sr_[a-f0-9]{16})$/);
+    if (m && M === "PATCH") return await updateSoftwareRequest(m[1], await readBody(req), admin.email), json(res, 200, { ok: true }), true;
+    if (m && M === "DELETE") return await deleteSoftwareRequest(m[1]), json(res, 200, { ok: true }), true;
 
     if (p === "/site" && M === "GET") return json(res, 200, { data: await getSiteContent() }), true;
     if (p === "/site" && M === "PUT") return await saveSiteContent((await readBody(req)).data, admin.email), json(res, 200, { ok: true }), true;

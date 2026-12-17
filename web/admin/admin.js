@@ -83,7 +83,16 @@ $("#btnLogin").onclick = async () => {
   }
 };
 
+// Chạy thử trên máy (server STORE=memory DEV_ADMIN=1): http://localhost:8787/admin/?dev=1 – bỏ qua đăng nhập Google.
+const DEV = LOCAL && new URLSearchParams(location.search).get("dev") === "1";
+if (DEV) {
+  $("#login").hidden = true;
+  $("#app").hidden = false;
+  $("#me").replaceChildren(el("span", {}, "dev@localhost"));
+  setTimeout(route, 0);
+}
 onAuthStateChanged(auth, async (user) => {
+  if (DEV) return;
   if (!user) {
     $("#app").hidden = true;
     $("#login").hidden = false;
@@ -154,8 +163,17 @@ loaders.overview = async () => {
 
   const t = s.totals || {};
   const q = m.questions || 0;
+  const V = s.visits || [];
+  const vToday = V.at(-1) || {};
+  const qToday = s.daily.at(-1)?.questions || 0;
+  const monthKey = s.month;
+  const vMonth = V.filter((d) => d.date.startsWith(monthKey));
+  const sum = (arr, k) => arr.reduce((a, d) => a + (d[k] || 0), 0);
   const tile = (k, v, sub, extra) => el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v), sub ? el("div", { class: "s" }, sub) : null, extra);
   $("#tiles").replaceChildren(
+    tile("Lượt truy cập hôm nay", fmt(vToday.views), `${fmt(vToday.uniques)} người · ${fmt(qToday)} câu hỏi${vToday.uniques ? ` · ${fmt((Math.min(qToday, vToday.uniques) / vToday.uniques) * 100)}% có hỏi` : ""}`),
+    tile(`Truy cập tháng ${monthKey.slice(5)}/${monthKey.slice(0, 4)}`, fmt(sum(vMonth, "views")), `${fmt(sum(vMonth, "uniques"))} người (cộng theo ngày)`),
+    tile("Đăng ký nhận phần mềm (mới)", fmt(t.softwareNew), el("a", { href: "#software" }, "Xem danh sách →")),
     tile(`Câu hỏi tháng ${s.month.slice(5)}/${s.month.slice(0, 4)}`, fmt(q), `Hôm nay: ${fmt(s.daily.at(-1)?.questions)}`),
     tile(
       "Chi phí AI ước tính tháng",
@@ -170,11 +188,19 @@ loaders.overview = async () => {
     tile("Đánh giá", `👍 ${fmt(t.up)}  ·  👎 ${fmt(t.down)}`, "trên 1.000 câu gần nhất"),
     tile("Thời gian trả lời TB", fmt((t.avgMs || 0) / 1000, 1) + " giây")
   );
+  $("#swBadge").hidden = !t.softwareNew;
+  $("#swBadge").textContent = t.softwareNew || "";
   const badge = $("#leadBadge");
   badge.hidden = !t.leadsNew;
   badge.textContent = t.leadsNew || "";
 
   const lab = (d) => `${d.date.slice(8)}/${d.date.slice(5, 7)}`;
+  columns($("#chartV"), V, { value: (d) => d.views || 0, label: lab });
+  $("#chartV").append(tableView(V.map((d) => [lab(d), fmt(d.views), fmt(d.uniques), fmt(s.daily.find((x) => x.date === d.date)?.questions)]), ["Ngày", "Lượt truy cập", "Người", "Câu hỏi"]));
+  const SRC = { direct: "Mở trực tiếp trang chat", widget: "Nút chat trên website", aiedu365: "Từ aiedu365.com", other: "Trang khác" };
+  const src = Object.keys(SRC).map((k) => [k, V.reduce((a, d) => a + (d.src?.[k] || 0), 0)]);
+  const smax = Math.max(1, ...src.map((x) => x[1]));
+  $("#chartSrc").replaceChildren(el("div", { class: "hbars" }, src.map(([k, n]) => el("div", { class: "hb", style: "grid-template-columns: minmax(0,1.2fr) 1fr 48px" }, el("span", {}, SRC[k]), el("div", { class: "t" }, el("i", { style: `width:${(n / smax) * 100}%` })), el("span", { class: "n" }, fmt(n))))));
   columns($("#chartQ"), s.daily, { value: (d) => d.questions || 0, label: lab });
   $("#chartQ").append(tableView(s.daily.map((d) => [lab(d), fmt(d.questions)]), ["Ngày", "Câu hỏi"]));
   columns($("#chartC"), s.daily, { value: (d) => d.costVnd || 0, label: lab, fmtV: (v) => fmt(v) + " đ" });
@@ -318,6 +344,94 @@ $("#lExport").onclick = () =>
     ),
     `nguoi-quan-tam-${new Date().toISOString().slice(0, 10)}.csv`
   );
+
+// ---------------- ĐĂNG KÝ PHẦN MỀM ----------------
+let swItems = [];
+let swLabels = { statuses: {}, needs: {}, ais: {} };
+let swSettings = null;
+const COURSE_TXT = (c) => (c === "khac" ? "Khóa K1–K20" : c === "none" ? "Chưa tham dự" : c);
+function renderSoftware() {
+  const term = $("#swSearch").value.trim().toLowerCase();
+  const st = $("#swFilter").value;
+  const only = $("#swAttended").checked;
+  const rows = swItems.filter((x) => (!st || x.status === st) && (!only || x.matchedSchool || x.attendedSelf) && (!term || [x.name, x.org, x.email, x.phone, x.role].join(" ").toLowerCase().includes(term)));
+  const tb = $("#swTable tbody");
+  tb.replaceChildren();
+  if (!rows.length) tb.append(el("tr", {}, el("td", { colspan: 8, class: "note" }, swItems.length ? "Không có đăng ký phù hợp bộ lọc." : "Chưa có đăng ký nào.")));
+  for (const x of rows) {
+    const sel = el("select", {}, Object.entries(swLabels.statuses).map(([k, v]) => el("option", { value: k, selected: x.status === k }, v)));
+    const patch = async (p) => {
+      await api(`/admin/software/${x.id}`, { method: "PATCH", body: p }).catch((e) => alert(e.message));
+      Object.assign(x, p);
+    };
+    sel.onchange = () => patch({ status: sel.value });
+    const note = el("textarea", { rows: 2, placeholder: "Ghi chú nội bộ" });
+    note.value = x.adminNote || "";
+    note.onchange = () => patch({ adminNote: note.value });
+    const send = el("button", { class: "btn primary sm", type: "button" }, "✉ Gửi phần mềm");
+    send.onclick = () => {
+      const sw = swSettings?.software || {};
+      const vars = { ho_ten: x.name, truong: x.org, link: sw.driveUrl || "" };
+      const fill = (t) => String(t || "").replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
+      location.href = `mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent(fill(sw.mailSubject))}&body=${encodeURIComponent(fill(sw.mailBody))}`;
+      if (x.status === "new") {
+        sel.value = "sent";
+        patch({ status: "sent" });
+      }
+    };
+    const verify = x.matchedSchool
+      ? el("span", { class: "tag green", title: `Khớp: ${x.matchedSchool} (${x.matchedKhoa})` }, `✔ Có trong danh sách (${x.matchedKhoa})`)
+      : x.attendedSelf
+        ? el("span", { class: "tag amber" }, "Tự khai: " + (x.courses || []).filter((c) => c !== "none").map(COURSE_TXT).join(", "))
+        : el("span", { class: "tag" }, (x.courses || []).includes("none") ? "Chưa tham dự" : "Chưa xác định");
+    tb.append(
+      el("tr", {},
+        el("td", { class: "time" }, dt(x.updatedAt || x.ts), x.submissions > 1 ? el("div", { class: "note" }, `gửi ${x.submissions} lần`) : null),
+        el("td", {}, el("b", {}, x.name), x.role ? el("div", { class: "note" }, x.role) : null),
+        el("td", {}, x.org, el("div", {}, verify)),
+        el("td", {}, el("div", {}, el("a", { href: "mailto:" + x.email }, x.email)), el("div", {}, el("a", { href: "tel:" + x.phone }, x.phone))),
+        el("td", {}, swLabels.needs[x.need] || x.need, el("div", { class: "note" }, "AI: " + (swLabels.ais[x.ai] || x.ai))),
+        el("td", {}, x.note ? el("div", { class: "note", style: "white-space:pre-wrap" }, x.note) : null, note),
+        el("td", {}, sel, x.sentAt ? el("div", { class: "note" }, "gửi " + dt(x.sentAt)) : null),
+        el("td", { class: "num" }, send)
+      )
+    );
+  }
+}
+loaders.software = async () => {
+  try {
+    const [d, s] = await Promise.all([api("/admin/software"), api("/admin/settings")]);
+    swItems = d.items;
+    swLabels = d.labels;
+    swSettings = s;
+    const f = $("#swFilter");
+    if (!f.options.length) f.append(el("option", { value: "" }, "Mọi trạng thái"), ...Object.entries(d.labels.statuses).map(([k, v]) => el("option", { value: k }, v)));
+    const mf = $("#swMailForm");
+    for (const k of ["driveUrl", "mailSubject", "mailBody"]) mf[k].value = s.software?.[k] || "";
+    renderSoftware();
+  } catch (e) {
+    $("#swTable tbody").replaceChildren(el("tr", {}, el("td", { colspan: 8, class: "err" }, e.message)));
+  }
+};
+$("#swSearch").oninput = renderSoftware;
+$("#swFilter").onchange = renderSoftware;
+$("#swAttended").onchange = renderSoftware;
+$("#swExport").onclick = () =>
+  csv(
+    [["Ngày", "Họ tên", "Chức vụ", "Trường / đơn vị", "Khớp danh sách", "Khóa đã tham dự (tự khai)", "Email", "Điện thoại", "Nhu cầu", "Nguồn AI", "Ghi chú", "Trạng thái", "Ghi chú nội bộ"]].concat(
+      swItems.map((x) => [dt(x.updatedAt || x.ts), x.name, x.role, x.org, x.matchedSchool ? `${x.matchedSchool} (${x.matchedKhoa})` : "", (x.courses || []).map(COURSE_TXT).join("; "), x.email, x.phone, swLabels.needs[x.need] || x.need, swLabels.ais[x.ai] || x.ai, x.note, swLabels.statuses[x.status] || x.status, x.adminNote || ""])
+    ),
+    `dang-ky-phan-mem-${new Date().toISOString().slice(0, 10)}.csv`
+  );
+$("#swMailSave").onclick = async () => {
+  const mf = $("#swMailForm");
+  try {
+    swSettings = await api("/admin/settings", { method: "PUT", body: { software: { driveUrl: mf.driveUrl.value, mailSubject: mf.mailSubject.value, mailBody: mf.mailBody.value } } });
+    showMsg($("#swMsg"), "✅ Đã lưu mẫu email.", "ok");
+  } catch (e) {
+    showMsg($("#swMsg"), "⚠ " + e.message, "bad");
+  }
+};
 
 // ---------------- THƯ MỜI & KHÓA HỌC ----------------
 loaders.courses = async () => {

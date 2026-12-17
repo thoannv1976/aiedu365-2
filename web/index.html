@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app" id="app">
@@ -61,6 +61,16 @@
         <div id="promos"></div>
         <p class="note" id="promoNote"></p>
       </section>
+      <section class="card sw-card" id="swCard">
+        <h2>🎁 Tặng Chatbot AI cho các trường</h2>
+        <p>Các trường đã tham dự khóa tập huấn được <b>tặng miễn phí</b> phần mềm Chatbot AI hỏi đáp – chính trợ lý này, cài trên máy chủ của trường:</p>
+        <ul>
+          <li>Trả lời theo tài liệu của trường: quy chế, tuyển sinh, sổ tay sinh viên…</li>
+          <li>Chọn AI: khóa Gemini hoặc Local AI nội bộ, dữ liệu ở lại trường</li>
+          <li>Bộ cài Windows, trang quản trị, nút chat gắn vào website trường</li>
+        </ul>
+        <div class="sw-actions"><button class="btn primary" type="button" id="btnSoftware">Đăng ký nhận phần mềm</button><button class="btn ghost sm" type="button" data-ask="Phần mềm Chatbot AI tặng các trường gồm những gì, cài đặt thế nào?">Tìm hiểu thêm</button></div>
+      </section>
       <section class="card">
         <h2>Lịch khai giảng tháng 01/2027</h2>
         <ul id="schedule" class="schedule"></ul>
@@ -78,6 +88,7 @@
         <h2>Liên hệ Ban tổ chức</h2>
         <ul id="contacts" class="contacts"></ul>
       </section>
+      <div class="site-foot"><span id="counter" hidden></span><a href="admin/" class="admin-link" title="Đăng nhập trang quản trị (dành cho Ban tổ chức)">🔒 Quản trị</a></div>
     </aside>
   </main>
 
@@ -119,6 +130,6 @@
   </form>
 </dialog>
 
-<script src="app.js?v=3" type="module"></script>
+<script src="app.js?v=4" type="module"></script>
 </body>
 </html>

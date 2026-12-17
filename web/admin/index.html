@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
 <!-- màn hình đăng nhập -->
@@ -30,6 +30,7 @@
       <a href="#overview" data-tab="overview">📊 Tổng quan</a>
       <a href="#questions" data-tab="questions">💬 Hội thoại</a>
       <a href="#leads" data-tab="leads">✉ Người quan tâm <span class="badge" id="leadBadge" hidden></span></a>
+      <a href="#software" data-tab="software">📦 Đăng ký phần mềm <span class="badge" id="swBadge" hidden></span></a>
       <a href="#courses" data-tab="courses">📄 Thư mời &amp; khóa học</a>
       <a href="#content" data-tab="content">🖊 Nội dung trang</a>
       <a href="#settings" data-tab="settings">⚙ Cài đặt &amp; giới hạn</a>
@@ -43,6 +44,10 @@
       <header class="vh"><h1>Tổng quan</h1><div><a class="btn ghost" href="../" target="_blank">Mở trang chat ↗</a> <button class="btn ghost" data-refresh>Làm mới</button></div></header>
       <div id="savingAlert"></div>
       <div class="tiles" id="tiles"></div>
+      <div class="grid2">
+        <div class="card"><h2>Lượt truy cập theo ngày (30 ngày)</h2><div id="chartV" class="chart"></div></div>
+        <div class="card"><h2>Nguồn truy cập (30 ngày)</h2><div id="chartSrc"></div><p class="note">Lượt truy cập: mỗi lần mở trang chat hoặc nút chat. Người truy cập: một trình duyệt tính 1 lần mỗi ngày (không lưu tên, IP).</p></div>
+      </div>
       <div class="grid2">
         <div class="card"><h2>Số câu hỏi theo ngày (30 ngày)</h2><div id="chartQ" class="chart"></div></div>
         <div class="card"><h2>Chi phí AI ước tính theo ngày (đồng)</h2><div id="chartC" class="chart"></div></div>
@@ -80,6 +85,25 @@
     <section data-view="leads" hidden>
       <header class="vh"><h1>Người quan tâm</h1><div class="tools"><select id="lFilter"><option value="">Tất cả</option><option value="new">Mới</option><option value="contacted">Đã liên hệ</option><option value="registered">Đã đăng ký</option><option value="closed">Đóng</option></select><button class="btn ghost" id="lExport">Xuất Excel (CSV)</button></div></header>
       <div class="card flush"><table class="tbl" id="lTable"><thead><tr><th>Thời gian</th><th>Họ tên</th><th>Đơn vị · chức vụ</th><th>Liên hệ</th><th>Khóa quan tâm</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <!-- ĐĂNG KÝ PHẦN MỀM -->
+    <section data-view="software" hidden>
+      <header class="vh"><h1>Đăng ký nhận phần mềm Chatbot</h1>
+        <div class="tools"><input id="swSearch" type="search" placeholder="Tìm tên, trường, email…"><select id="swFilter"></select><label class="check" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="swAttended"> Chỉ trường đã tham dự</label><button class="btn ghost" id="swExport">Xuất Excel (CSV)</button></div>
+      </header>
+      <p class="note"><b>✔ Có trong danh sách</b>: tên trường khớp danh sách các trường đã tham dự (thư mời). <b>Tự khai</b>: người đăng ký chọn khóa đã tham dự. Bấm <b>✉ Gửi phần mềm</b> để mở email soạn sẵn (link bộ cài + hướng dẫn) trong hộp thư của Quý Thầy/Cô; trạng thái tự chuyển "Đã gửi phần mềm".</p>
+      <div class="card flush"><table class="tbl" id="swTable"><thead><tr><th>Ngày</th><th>Người đăng ký</th><th>Trường / đơn vị</th><th>Liên hệ</th><th>Nhu cầu</th><th>Ghi chú</th><th>Trạng thái</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="card"><h2>Email gửi phần mềm</h2>
+        <p class="note">Mẫu email dùng khi bấm "Gửi phần mềm". Biến: {ho_ten}, {truong}, {link}. Nhớ chia sẻ thư mục Drive ở chế độ "Bất kỳ ai có đường liên kết".</p>
+        <form id="swMailForm" class="stack">
+          <label>Link thư mục bộ cài (Google Drive)<input name="driveUrl" type="url"></label>
+          <label>Tiêu đề<input name="mailSubject"></label>
+          <label>Nội dung<textarea name="mailBody" rows="12"></textarea></label>
+        </form>
+        <div class="row-actions"><button class="btn primary" id="swMailSave" type="button">Lưu mẫu email</button></div>
+        <div id="swMsg" class="msgbox" hidden></div>
+      </div>
     </section>
 
     <!-- THƯ MỜI -->
@@ -135,6 +159,7 @@
           <h2>Quản trị viên</h2>
           <label>Email Google được vào trang quản trị (mỗi dòng 1 email)<textarea name="admins" rows="4"></textarea></label>
           <label class="check"><input type="checkbox" name="leadForm"> Hiện nút "Để lại thông tin để được tư vấn" trên trang chat</label>
+          <label class="check"><input type="checkbox" name="publicCounter"> Hiện "Hôm nay: … lượt truy cập · … câu hỏi" trên trang chat</label>
         </div>
         <div class="card">
           <h2>Ghi chú riêng cho chatbot</h2>
@@ -147,6 +172,6 @@
   </main>
 </div>
 <div id="tip" class="tip" hidden></div>
-<script type="module" src="admin.js?v=2"></script>
+<script type="module" src="admin.js?v=3"></script>
 </body>
 </html>
