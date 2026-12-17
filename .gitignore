@@ -3,3 +3,6 @@ node_modules/
 *.log
 .env
 __pycache__/
+
+# Tài li?u n?i b? (hu?ng d?n s? d?ng trang qu?n tr?) – không dua lên repo công khai
+docs/noi-bo/
