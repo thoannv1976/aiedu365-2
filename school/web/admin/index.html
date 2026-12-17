@@ -51,7 +51,7 @@
     </div>
     <button class="btn primary" type="submit">Đăng nhập</button>
     <p class="err" id="loginErr"></p>
-    <p class="note">Quên mật khẩu: dùng công cụ "Đặt lại mật khẩu quản trị" trong menu Start của máy chủ.</p>
+    <p class="note">Quên mật khẩu: máy chủ Windows dùng công cụ "Đặt lại mật khẩu quản trị" trong menu Start; hosting cPanel / máy chủ Linux chạy lệnh <code>sh tools/reset-password.sh</code> trong thư mục chương trình.</p>
   </form>
 </div>
 
@@ -82,6 +82,10 @@
       <div class="grid2">
         <div class="card"><h2>Số câu hỏi theo ngày (30 ngày)</h2><div id="chartQ" class="chart"></div></div>
         <div class="card"><h2>Chi phí AI ước tính theo ngày (đồng)</h2><div id="chartC" class="chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Lượt truy cập trang chat theo ngày (30 ngày)</h2><div id="chartV" class="chart"></div></div>
+        <div class="card"><h2>Nguồn truy cập (30 ngày)</h2><div id="visitSrc"></div><p class="note">Không lưu tên hay IP người truy cập. Một người mở nhiều lần trong ngày chỉ tính 1 người truy cập.</p></div>
       </div>
       <div class="grid2">
         <div class="card"><h2>Tài liệu được dùng nhiều nhất</h2><div id="topDocs"></div></div>
@@ -246,6 +250,6 @@
   </main>
 </div>
 <div id="tip" class="tip" hidden></div>
-<script type="module" src="admin.js?v=7"></script>
+<script type="module" src="admin.js?v=8"></script>
 </body>
 </html>

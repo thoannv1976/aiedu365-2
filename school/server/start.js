@@ -1,10 +1,11 @@
-// Điểm khởi động khi cài trên Windows (Task Scheduler chạy file này).
+// Điểm khởi động: Windows (Task Scheduler), Linux (systemd), hosting cPanel (qua app.cjs).
 //   node start.js [--port=8787] [--data=C:\ProgramData\AIEDU365Chatbot] [--log] [--supervise] [--reset-password <tên>]
 // --log:       ghi nhật ký ra <thư mục dữ liệu>\logs\chatbot.log (tự cắt khi > 5 MB)
 // --supervise: chạy chatbot ở tiến trình con và tự khởi động lại nếu bị dừng do lỗi
 import { mkdirSync, appendFileSync, statSync, renameSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 for (const a of process.argv.slice(2)) {
@@ -12,8 +13,12 @@ for (const a of process.argv.slice(2)) {
   if (m) process.env[{ port: "PORT", data: "AIEDU_DATA", host: "HOST" }[m[1]]] = m[2];
 }
 
-const dataDir = path.resolve(process.env.AIEDU_DATA || path.join(process.env.ProgramData || "C:\\ProgramData", "AIEDU365Chatbot"));
-const logOn = process.argv.includes("--log");
+// cùng quy tắc với server/lib/db.js
+const dataDir = path.resolve(
+  process.env.AIEDU_DATA ||
+    (process.platform === "win32" ? path.join(process.env.ProgramData || "C:\\ProgramData", "AIEDU365Chatbot") : path.join(os.homedir(), "aiedu365-chatbot-data"))
+);
+const logOn = process.argv.includes("--log") || process.env.AIEDU_LOG === "1";
 const logFile = path.join(dataDir, "logs", "chatbot.log");
 
 function write(level, args) {

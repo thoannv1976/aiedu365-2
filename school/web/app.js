@@ -550,5 +550,40 @@ async function init() {
   if (q) ask(q);
   loadRecent();
   setInterval(loadRecent, 60_000);
+  trackVisit();
+  setInterval(loadCounter, 60_000);
+}
+
+// Bộ đếm "Hôm nay: … lượt truy cập · … câu hỏi" (không lưu tên, IP)
+function showCounter(c) {
+  const n = $("#counter");
+  if (!c || c.hidden || c.views == null) return (n.hidden = true);
+  const f = (x) => new Intl.NumberFormat("vi-VN").format(x || 0);
+  n.textContent = `Hôm nay: ${f(c.views)} lượt truy cập · ${f(c.questions)} câu hỏi`;
+  n.hidden = false;
+}
+async function loadCounter() {
+  try {
+    showCounter(await (await fetch(`${API}/counter`)).json());
+  } catch {}
+}
+async function trackVisit() {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  let first = true;
+  try {
+    first = localStorage.getItem("aiedu_vday") !== today;
+    localStorage.setItem("aiedu_vday", today);
+  } catch {}
+  let src = "direct";
+  if (params.get("embed") === "1") src = "widget";
+  else {
+    try {
+      if (document.referrer && new URL(document.referrer).host !== location.host) src = "other";
+    } catch {}
+  }
+  try {
+    const r = await fetch(`${API}/visit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ first, src }) });
+    showCounter(await r.json());
+  } catch {}
 }
 init();

@@ -317,7 +317,10 @@ loaders.overview = async () => {
   if (s.saving.saving) al.append(el("div", { class: "alert bad" }, "⛔ Đang ở chế độ tiết kiệm (" + (s.saving.reason === "cap" ? "đã chạm trần chi phí tháng" : "bật thủ công") + "): chatbot không gọi AI."));
   const t = s.totals;
   const tile = (k, v, sub, extra) => el("div", { class: "tile" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v), sub ? el("div", { class: "s" }, sub) : null, extra);
+  const vToday = s.daily.at(-1) || {};
+  const vMonth = s.daily.filter((d) => d.date.startsWith(s.month)).reduce((n, d) => n + (d.views || 0), 0);
   $("#tiles").replaceChildren(
+    tile("Lượt truy cập hôm nay", fmt(vToday.views), `${fmt(vToday.uniques)} người · tháng này ${fmt(vMonth)} lượt`),
     tile(`Câu hỏi tháng ${s.month.slice(5)}/${s.month.slice(0, 4)}`, fmt(m.questions), `Hôm nay: ${fmt(s.daily.at(-1)?.questions)}`),
     tile("Chi phí AI ước tính tháng", money(m.cost), cap ? `Trần ${money(cap)} · ${fmt(pct * 100)}%` : "Không đặt trần", cap ? el("div", { class: "bar" + (pct >= 1 ? " over" : pct >= 0.8 ? " warn" : "") }, el("i", { style: `width:${Math.min(100, pct * 100)}%` })) : null),
     tile("Token tháng này", fmt((m.tokens_in + m.tokens_out) / 1e6, 2) + " triệu", `Vào ${fmt(m.tokens_in)} · Ra ${fmt(m.tokens_out)} · Nhúng ${fmt(m.tokens_embed)}`),
@@ -333,6 +336,15 @@ loaders.overview = async () => {
   const lab = (d) => `${d.date.slice(8)}/${d.date.slice(5, 7)}`;
   columns($("#chartQ"), s.daily, { value: (d) => d.questions || 0, label: lab });
   $("#chartQ").append(tableView(s.daily.map((d) => [lab(d), fmt(d.questions)]), ["Ngày", "Câu hỏi"]));
+  columns($("#chartV"), s.daily, { value: (d) => d.views || 0, label: lab });
+  $("#chartV").append(tableView(s.daily.map((d) => [lab(d), fmt(d.views), fmt(d.uniques)]), ["Ngày", "Lượt truy cập", "Người truy cập"]));
+  const vs = s.visitSrc || {};
+  const vt = Math.max(1, (vs.direct || 0) + (vs.widget || 0) + (vs.other || 0));
+  $("#visitSrc").replaceChildren(
+    el("div", { class: "hbars" }, [["direct", "Mở trực tiếp trang chat"], ["widget", "Nút chat trên website"], ["other", "Từ trang khác"]].map(([k, n]) =>
+      el("div", { class: "hb", style: "grid-template-columns: minmax(0,1.4fr) 1fr 56px" }, el("span", {}, n), el("div", { class: "t" }, el("i", { style: `width:${((vs[k] || 0) / vt) * 100}%` })), el("span", { class: "n" }, fmt(vs[k] || 0)))
+    ))
+  );
   columns($("#chartC"), s.daily, { value: (d) => d.cost || 0, label: lab, fmtV: (v) => fmt(v) + " đ" });
   $("#chartC").append(tableView(s.daily.map((d) => [lab(d), money(d.cost)]), ["Ngày", "Chi phí"]));
   const max = Math.max(1, ...s.topDocs.map((d) => d.n));
@@ -530,7 +542,7 @@ $("#lExport").onclick = () => csv([["Thời gian", "Họ tên", "Đơn vị", "�
 const LABELS = {
   org: "Nhà trường", name: "Tên", shortName: "Tên viết tắt", logoText: "Chữ trên logo (≤ 4 ký tự)", color: "Màu chủ đạo (#RRGGBB)", website: "Website", hotline: "Điện thoại", email: "Email", address: "Địa chỉ",
   bot: "Chatbot", tagline: "Dòng giới thiệu", welcome: "Lời chào", scope: "Phạm vi trả lời", audience: "Người hỏi là", addressing: "Cách gọi người hỏi (bạn, anh/chị, Quý Thầy/Cô…)", extraInstructions: "Ghi chú riêng cho chatbot",
-  site: "Trang chat", starters: "Câu hỏi gợi ý khi mở trang", faq: "Câu hỏi thường gặp", group: "Tên nhóm", items: "Câu hỏi", notices: "Thông báo", tag: "Nhãn", title: "Tiêu đề", text: "Nội dung", ask: "Câu hỏi gửi chatbot khi bấm", contacts: "Người liên hệ", phone: "Điện thoại", showDocuments: "Hiện danh sách tài liệu", leadForm: "Hiện nút để lại thông tin",
+  site: "Trang chat", starters: "Câu hỏi gợi ý khi mở trang", faq: "Câu hỏi thường gặp", group: "Tên nhóm", items: "Câu hỏi", notices: "Thông báo", tag: "Nhãn", title: "Tiêu đề", text: "Nội dung", ask: "Câu hỏi gửi chatbot khi bấm", contacts: "Người liên hệ", phone: "Điện thoại", showDocuments: "Hiện danh sách tài liệu", publicCounter: "Hiện bộ đếm lượt truy cập, câu hỏi trong ngày trên trang chat", leadForm: "Hiện nút để lại thông tin",
 };
 const TEMPLATES = { notices: { tag: "", title: "", text: "", ask: "" }, contacts: { name: "", phone: "" }, faq: { group: "", items: [""] }, majors: { code: "", name: "", quota: "" }, routing: { major: "", to: "" } };
 Object.assign(LABELS, {
@@ -706,10 +718,11 @@ loaders.system = async () => {
   $("#sysInfo").replaceChildren(
     el("p", {}, `Phiên bản ${s.version} · Bản ${s.edition.editionName} · Node.js ${s.node} · ${s.platform} · đã chạy ${fmt(s.uptime / 3600, 1)} giờ`),
     el("p", {}, "Thư mục dữ liệu: ", el("span", { class: "kbd" }, s.dataDir)),
-    el("p", {}, "Địa chỉ trong mạng nội bộ (máy khác trong trường mở được):"),
-    el("ul", { class: "lan" }, s.lan.map((u) => el("li", {}, el("a", { href: u, target: "_blank" }, u))))
+    ...(s.proxy
+      ? [el("p", {}, "Chạy sau proxy (hosting): có · Địa chỉ công khai: ", el("span", { class: "kbd" }, publicBase(s)), ` · IP máy bạn mà chatbot nhận được: ${s.seenIp}`)]
+      : [el("p", {}, "Địa chỉ trong mạng nội bộ (máy khác trong trường mở được):"), el("ul", { class: "lan" }, s.lan.map((u) => el("li", {}, el("a", { href: u, target: "_blank" }, u))))])
   );
-  const base = s.lan[0] || `http://localhost:${s.port}`;
+  const base = publicBase(s);
   $("#embedInfo").replaceChildren(
     el("p", { class: "note" }, "Dán đoạn mã sau vào trang web của trường (trước thẻ </body>) để có nút chat nổi. Website phải truy cập được địa chỉ chatbot; nếu sinh viên dùng từ ngoài trường, cần đưa chatbot ra Internet qua tên miền của trường hoặc Cloudflare Tunnel (xem hướng dẫn cài đặt)."),
     el("div", { class: "pre" }, `<script src="${base}/widget.js" data-label="Hỏi đáp" defer></script>`),
@@ -755,12 +768,18 @@ $("#licRemove").onclick = async () => {
   loaders.system();
 };
 
+// Địa chỉ để gắn lên website: PUBLIC_URL › địa chỉ đang mở trang quản trị (nếu không phải localhost) › địa chỉ mạng nội bộ
+function publicBase(s) {
+  if (s.publicUrl) return s.publicUrl;
+  if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) return location.origin;
+  return s.lan?.[0] || `http://localhost:${s.port}`;
+}
 // ---------------- CÁC CHATBOT ----------------
 let sysBase = "";
 async function chatBase() {
   if (!sysBase) {
     const s = await api("/admin/system").catch(() => null);
-    sysBase = s?.lan?.[0] || location.origin;
+    sysBase = s ? publicBase(s) : location.origin;
   }
   return sysBase;
 }

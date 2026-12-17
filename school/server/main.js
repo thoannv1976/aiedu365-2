@@ -14,10 +14,10 @@ import { makeBackup, restoreBackup } from "./lib/backup.js";
 import { limits, licenseInfo, activateLicense, removeLicense, FEATURES } from "./lib/license.js";
 import { AVAILABLE } from "./lib/features.js";
 import * as ADM from "./lib/admissions.js";
-import { mailStatus, sendTest, retryFailed } from "./lib/mail.js";
+import { mailStatus, sendTest, retryFailed, processQueue } from "./lib/mail.js";
 import { listBots, resolveBot, botView, publicBots, createBot, updateBot, deleteBot, MAIN } from "./lib/bots.js";
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.resolve(process.env.AIEDU_WEB || path.join(HERE, "../web"));
 const PORT = Number(process.env.PORT || getConfig().server.port || 8787);
@@ -39,8 +39,48 @@ async function readBody(req, max = 64_000) {
   const t = Buffer.concat(parts).toString("utf8");
   return t ? JSON.parse(t) : {};
 }
-const clientIp = (req) => req.socket.remoteAddress?.replace(/^::ffff:/, "") || "?";
-const secure = (req) => req.headers["x-forwarded-proto"] === "https";
+// Chạy sau proxy (hosting cPanel/Passenger, Nginx…): lấy IP người hỏi từ X-Forwarded-For.
+// Chỉ tin tiêu đề này khi thật sự đứng sau proxy, tránh người hỏi tự khai IP giả.
+const BEHIND_PROXY = process.env.TRUST_PROXY === "1" || !!process.env.PASSENGER_APP_ENV || typeof globalThis.PhusionPassenger !== "undefined";
+const PUBLIC_URL = String(process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+const clientIp = (req) => {
+  if (BEHIND_PROXY || !req.socket.remoteAddress) {
+    const f = String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim();
+    if (f) return f.replace(/^::ffff:/, "");
+  }
+  return req.socket.remoteAddress?.replace(/^::ffff:/, "") || "?";
+};
+const secure = (req) => req.headers["x-forwarded-proto"] === "https" || PUBLIC_URL.startsWith("https:") || !!req.socket.encrypted;
+// Địa chỉ đưa vào email gửi cán bộ: PUBLIC_URL, nếu không có thì lấy từ lần đầu admin mở trang quản trị.
+let baseLearned = !!PUBLIC_URL;
+function learnBaseUrl(req) {
+  if (baseLearned) return;
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  if (!host || /^(localhost|127\.|\[::1\])/i.test(host)) return;
+  ADM.setBaseUrl(`${secure(req) ? "https" : "http"}://${host}`);
+  baseLearned = true;
+}
+// Việc định kỳ (báo cáo ngày, cảnh báo phiếu quá hạn, gửi email còn chờ). Gọi từ bộ hẹn giờ và từ
+// /api/health – trên hosting, ứng dụng có thể bị tạm dừng khi vắng người; Cron Job gọi /api/health để đánh thức.
+let lastTick = 0;
+function wake() {
+  if (Date.now() - lastTick < 55_000) return;
+  lastTick = Date.now();
+  try {
+    ADM.tick();
+  } catch (e) {
+    console.error("tick", e.message);
+  }
+  processQueue().catch((e) => console.error("mail", e.message));
+}
+const isBotUA = (ua) => /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse/i.test(String(ua || ""));
+function counter() {
+  if (getConfig().site.publicCounter === false) return { hidden: true };
+  const d = vnDate();
+  const v = q1("SELECT views, uniques FROM visits_day WHERE day=?", d) || {};
+  const u = q1("SELECT questions FROM usage_day WHERE day=?", d) || {};
+  return { date: d, views: v.views || 0, uniques: v.uniques || 0, questions: u.questions || 0 };
+}
 const small = new Map();
 function tooMany(key, max, windowMs = 3600_000) {
   const now = Date.now();
@@ -88,7 +128,21 @@ async function handleApi(req, res, url) {
   const M = req.method;
   const ip = clientIp(req);
 
-  if (p === "/api/health") return send(res, 200, { ok: true, version: VERSION, docs: index.docs.size, chunks: index.chunks.length });
+  if (p === "/api/health") {
+    wake();
+    return send(res, 200, { ok: true, version: VERSION, docs: index.docs.size, chunks: index.chunks.length });
+  }
+  if (p === "/api/counter" && M === "GET") return send(res, 200, counter());
+  if (p === "/api/visit" && M === "POST") {
+    if (isBotUA(req.headers["user-agent"]) || tooMany("visit" + ip, 120)) return send(res, 200, counter());
+    let b = {};
+    try {
+      b = await readBody(req, 2000);
+    } catch {}
+    const src = ["direct", "widget", "other"].includes(b.src) ? b.src : "other";
+    run(`INSERT INTO visits_day(day, views, uniques, ${src}) VALUES(?, 1, ?, 1) ON CONFLICT(day) DO UPDATE SET views = views + 1, uniques = uniques + excluded.uniques, ${src} = ${src} + 1`, vnDate(), b.first ? 1 : 0);
+    return send(res, 200, counter());
+  }
   const qbot = url.searchParams.get("bot");
   if (p === "/api/public-config" && M === "GET") return send(res, 200, publicConfig(qbot));
   if (p === "/api/recent" && M === "GET") return send(res, 200, { items: recentQuestions(12, qbot) });
@@ -117,7 +171,10 @@ async function handleApi(req, res, url) {
     if (!aiReady()) return send(res, 503, { error: "Nhà trường chưa cấu hình nguồn AI cho chatbot." });
     const limited = checkRate(body.uid, ip);
     if (limited) return send(res, 429, { error: limited });
-    res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive" });
+    // X-Accel-Buffering / no-transform / gửi ngay phần đầu: để proxy của hosting không gom cả câu trả lời rồi mới gửi
+    res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive", "X-Accel-Buffering": "no" });
+    res.socket?.setNoDelay?.(true);
+    res.write(`: ${" ".repeat(2048)}\n\n`);
     const ev = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     const ac = new AbortController();
     res.on("close", () => ac.abort());
@@ -197,6 +254,7 @@ async function handleApi(req, res, url) {
   // ---------- quản trị ----------
   if (!p.startsWith("/api/admin/")) return send(res, 404, { error: "not found" });
   const a = p.slice("/api/admin".length);
+  learnBaseUrl(req);
   if (a === "/login" && M === "POST") {
     const b = await readBody(req);
     try {
@@ -258,6 +316,7 @@ async function handleApi(req, res, url) {
       const days = [];
       for (let i = 29; i >= 0; i--) days.push(vnDate(new Date(Date.now() - i * 86400000)));
       const rows = new Map(qa("SELECT * FROM usage_day WHERE day >= ?", days[0]).map((r) => [r.day, r]));
+      const vis = new Map(qa("SELECT * FROM visits_day WHERE day >= ?", days[0]).map((r) => [r.day, r]));
       const recent = qa("SELECT ts, docs, unanswered, feedback, ms, page FROM questions WHERE saving=0 ORDER BY id DESC LIMIT 1000");
       const docCount = {};
       const hours = Array(24).fill(0);
@@ -276,7 +335,8 @@ async function handleApi(req, res, url) {
         monthUsage: monthUsage(),
         limits: getConfig().limits,
         saving: savingState(),
-        daily: days.map((d) => ({ date: d, ...(rows.get(d) || {}) })),
+        daily: days.map((d) => ({ date: d, ...(rows.get(d) || {}), views: vis.get(d)?.views || 0, uniques: vis.get(d)?.uniques || 0 })),
+        visitSrc: ["direct", "widget", "other"].reduce((o, k) => ((o[k] = [...vis.values()].reduce((n, r) => n + (r[k] || 0), 0)), o), {}),
         topDocs: Object.entries(docCount).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([id, n]) => ({ title: titles.get(Number(id)) || "#" + id, n })),
         hours,
         totals: { sample: recent.length, unanswered, up, down, avgMs: recent.length ? Math.round(ms / recent.length) : 0, leadsNew: q1("SELECT COUNT(*) AS n FROM leads WHERE status='new'").n, docs: index.docs.size },
@@ -415,7 +475,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, { ok: true, ...r }, { "Set-Cookie": A.sessionCookie("", secure(req)) });
     }
     if (a === "/system" && M === "GET")
-      return need("view"), send(res, 200, { version: VERSION, node: process.version, dataDir: DATA_DIR, port: PORT, lan: lanAddresses(), platform: `${os.type()} ${os.release()}`, edition: limits(), license: licenseInfo(), uptime: Math.round(process.uptime()) });
+      return need("view"), send(res, 200, { version: VERSION, node: process.version, dataDir: DATA_DIR, port: PORT, lan: lanAddresses(), proxy: BEHIND_PROXY, seenIp: ip, publicUrl: PUBLIC_URL, platform: `${os.type()} ${os.release()}`, edition: limits(), license: licenseInfo(), uptime: Math.round(process.uptime()) });
 
     return send(res, 404, { error: "not found" });
   } catch (e) {
@@ -479,15 +539,9 @@ server.on("error", (e) => {
   console.error(e.code === "EADDRINUSE" ? `Cổng ${PORT} đang được phần mềm khác dùng. Đổi cổng khi cài đặt hoặc tắt phần mềm đó.` : e);
   process.exit(1);
 });
-ADM.setBaseUrl(lanAddresses()[0] || `http://localhost:${PORT}`);
-setInterval(() => {
-  try {
-    ADM.tick();
-  } catch (e) {
-    console.error("tick", e.message);
-  }
-}, 60000).unref();
-setTimeout(() => ADM.tick(), 5000).unref();
+ADM.setBaseUrl(PUBLIC_URL || lanAddresses()[0] || `http://localhost:${PORT}`);
+setInterval(wake, 60000).unref();
+setTimeout(wake, 5000).unref();
 server.listen(PORT, HOST, () => {
   console.log(`Chatbot AIEDU365 v${VERSION} – dữ liệu: ${DATA_DIR}`);
   console.log(`Mở trên máy này: http://localhost:${PORT}   Quản trị: http://localhost:${PORT}/admin/`);

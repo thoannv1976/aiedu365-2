@@ -51,6 +51,7 @@ export const DEFAULT_CONFIG = {
     notices: [],
     contacts: [],
     showDocuments: true,
+    publicCounter: true, // hiện "Hôm nay: … lượt truy cập · … câu hỏi" trên trang chat
   },
   leadForm: true,
   server: { port: 8787 },

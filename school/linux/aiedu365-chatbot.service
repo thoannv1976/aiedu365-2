@@ -1,0 +1,23 @@
+# Chạy Chatbot AIEDU365 như dịch vụ trên máy chủ Linux (systemd).
+#   sudo cp tools/aiedu365-chatbot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aiedu365-chatbot
+# Sửa User / WorkingDirectory / đường dẫn node nếu cài ở chỗ khác.
+[Unit]
+Description=Chatbot AIEDU365
+After=network-online.target
+
+[Service]
+Type=simple
+User=aiedu365
+WorkingDirectory=/opt/aiedu365-chatbot
+Environment=PORT=8787
+Environment=AIEDU_DATA=/var/lib/aiedu365-chatbot
+# Đặt sau Nginx/Apache (reverse proxy) thì bật dòng dưới và đặt địa chỉ công khai:
+#Environment=TRUST_PROXY=1
+#Environment=PUBLIC_URL=https://chatbot.truong.edu.vn
+ExecStart=/usr/bin/node /opt/aiedu365-chatbot/server/start.js --log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

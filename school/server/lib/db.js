@@ -2,10 +2,11 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 export const DATA_DIR = path.resolve(
   process.env.AIEDU_DATA ||
-    (process.platform === "win32" ? path.join(process.env.ProgramData || "C:\\ProgramData", "AIEDU365Chatbot") : "./data")
+    (process.platform === "win32" ? path.join(process.env.ProgramData || "C:\\ProgramData", "AIEDU365Chatbot") : path.join(os.homedir(), "aiedu365-chatbot-data"))
 );
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 export const DB_FILE = path.join(DATA_DIR, "chatbot.db");
@@ -40,6 +41,7 @@ CREATE TABLE IF NOT EXISTS leads (
 CREATE TABLE IF NOT EXISTS usage_day (
   day TEXT PRIMARY KEY, questions INTEGER DEFAULT 0, tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
   tokens_embed INTEGER DEFAULT 0, cost REAL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS visits_day (day TEXT PRIMARY KEY, views INTEGER DEFAULT 0, uniques INTEGER DEFAULT 0, direct INTEGER DEFAULT 0, widget INTEGER DEFAULT 0, other INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS rl (key TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS applicants (
   id INTEGER PRIMARY KEY, ts TEXT NOT NULL, updated_at TEXT NOT NULL, bot TEXT NOT NULL DEFAULT 'main',
